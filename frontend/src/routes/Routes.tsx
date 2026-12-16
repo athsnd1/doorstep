@@ -1,0 +1,63 @@
+import { Suspense } from 'react';
+import { Routes, Route, Navigate } from 'react-router';
+import { useAuth } from '../auth/useAuth';
+import DashboardLayout from '../layouts/DashboardLayout';
+import LoadingPage from '../pages/LoadingPage';
+import LandingPage from "../pages/LandingPage";
+import RequireRole from './RequireRole';
+import {
+  LoginPage, SignUpPage, NotFoundPage,
+  AdminHome, StudentHome, AgentHome, LandlordHome,
+} from './LazyRoutes';
+
+function DashboardRedirect() {
+  const { user, isLoaded } = useAuth();
+  if (!isLoaded) return <LoadingPage />;
+  return <Navigate to={user ? `/dashboard/${user.role}` : '/login'} replace />;
+}
+
+export default function AppRoutes() {
+  return (
+    <Suspense fallback={<LoadingPage />}>
+      <Routes>
+        <Route path="/" element={<LandingPage />} />
+        <Route path="/login" element={<LoginPage />} />
+        <Route path="/sign-up" element={<SignUpPage />} />
+
+        <Route path="/dashboard" element={<DashboardRedirect />} />
+
+        <Route path="/dashboard/student" element={<RequireRole role="student" />}>
+          <Route element={<DashboardLayout />}>
+            <Route index element={<StudentHome />} />
+            {/* real student pages go here, above the catch-all */}
+            <Route path="*" element={<NotFoundPage />} />
+          </Route>
+        </Route>
+
+        <Route path="/dashboard/agent" element={<RequireRole role="agent" />}>
+          <Route element={<DashboardLayout />}>
+            <Route index element={<AgentHome />} />
+            {/* real agent pages go here, above the catch-all */}
+            <Route path="*" element={<NotFoundPage />} />
+          </Route>
+        </Route>
+
+        <Route path="/dashboard/landlord" element={<RequireRole role="landlord" />}>
+          <Route element={<DashboardLayout />}>
+            <Route index element={<LandlordHome />} />
+            {/* real landlord pages go here, above the catch-all */}
+            <Route path="*" element={<NotFoundPage />} />
+          </Route>
+        </Route>
+
+        <Route path="/dashboard/admin" element={<RequireRole role="admin" />}>
+          <Route element={<DashboardLayout />}>
+            <Route index element={<AdminHome />} />
+            {/* real admin pages go here, above the catch-all */}
+            <Route path="*" element={<NotFoundPage />} />
+          </Route>
+        </Route>
+      </Routes>
+    </Suspense>
+  );
+}

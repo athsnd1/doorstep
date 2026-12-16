@@ -1,0 +1,35 @@
+import { Bell } from 'lucide-react';
+import { roleLabels, type Role } from '../config/navigation';
+
+interface Props {
+  role: Role;
+  hasNotifications: boolean;
+}
+
+export default function Navbar({ role, hasNotifications }: Props) {
+  return (
+    <header className="sticky top-0 z-30 flex items-center justify-between bg-cream/90 px-4 py-3 backdrop-blur font-grotesk">
+      <span className="text-lg font-bold">
+        <span className="lg:hidden">
+          Door<span className="text-primary">step</span>
+        </span>
+        <span className="hidden lg:inline">{roleLabels[role]} Dashboard</span>
+      </span>
+
+      <div className="flex items-center gap-3">
+        <button
+          aria-label="Notifications"
+          className="relative flex h-9 w-9 items-center justify-center rounded-full border border-ink/15 bg-white"
+        >
+          <Bell size={18} />
+          {hasNotifications && (
+            <span className="absolute right-0 top-0 h-2.5 w-2.5 rounded-full bg-primary" />
+          )}
+        </button>
+        <span className="rounded-full bg-blush px-3 py-1 text-sm font-medium">
+          {roleLabels[role]}
+        </span>
+      </div>
+    </header>
+  );
+}
