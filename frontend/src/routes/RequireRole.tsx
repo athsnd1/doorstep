@@ -6,8 +6,9 @@ import type { Role } from '../config/navigation';
 export default function RequireRole({ role }: { role: Role }) {
   const { user, isLoaded } = useAuth();
 
-  if (!isLoaded) return <LoadingPage />; // Clerk is still checking the session
+  if (!isLoaded) return <LoadingPage />;
   if (!user) return <Navigate to="/login" replace />;
+  if (!user.role) return <Navigate to="/choose-role" replace />;
   if (user.role !== role) return <Navigate to={`/dashboard/${user.role}`} replace />;
 
   return <Outlet />;

@@ -9,11 +9,13 @@ import {
   LoginPage, SignUpPage, NotFoundPage,
   AdminHome, StudentHome, AgentHome, LandlordHome,
 } from './LazyRoutes';
+import ChooseRolePage from '@/pages/ChooseRolePage';
 
 function DashboardRedirect() {
   const { user, isLoaded } = useAuth();
   if (!isLoaded) return <LoadingPage />;
-  return <Navigate to={user ? `/dashboard/${user.role}` : '/login'} replace />;
+  if (!user) return <Navigate to="/login" replace />;
+  return <Navigate to={user.role ? `/dashboard/${user.role}` : '/choose-role'} replace />;
 }
 
 export default function AppRoutes() {
@@ -21,8 +23,10 @@ export default function AppRoutes() {
     <Suspense fallback={<LoadingPage />}>
       <Routes>
         <Route path="/" element={<LandingPage />} />
-        <Route path="/login" element={<LoginPage />} />
-        <Route path="/sign-up" element={<SignUpPage />} />
+        <Route path="/login/*" element={<LoginPage />} />
+        <Route path="/sign-up/*" element={<SignUpPage />} />
+
+        <Route path="/choose-role" element={<ChooseRolePage />} />
 
         <Route path="/dashboard" element={<DashboardRedirect />} />
 
@@ -57,6 +61,8 @@ export default function AppRoutes() {
             <Route path="*" element={<NotFoundPage />} />
           </Route>
         </Route>
+
+        
       </Routes>
     </Suspense>
   );

@@ -28,15 +28,16 @@ export default function Sidebar({ role, user, badges, open, onClose, onLogout }:
         }`}
       >
         <div className="flex items-center justify-between px-2">
-          <span className="text-2xl font-bold font-grotesk">
-            Door<span className="text-primary">step</span>
+          <span className="flex items-center gap-2 text-2xl font-bold font-grotesk">
+            <img src="/logo-128.png" alt="" className="h-8 w-8" />
+            Doorstep
           </span>
           <button className="lg:hidden" onClick={onClose} aria-label="Close menu">
             <X size={22} />
           </button>
         </div>
 
-        <nav className="flex flex-1 flex-col gap-1 overflow-y-auto">
+        <nav className="sidebar-scroll flex flex-1 flex-col gap-1 overflow-y-auto pb-1 pr-1.5">
           {navigation[role].map(({ key, label, path, icon: Icon }) => (
             <NavLink
               key={key}

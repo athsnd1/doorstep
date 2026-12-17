@@ -13,7 +13,7 @@ export default function DashboardLayout() {
   const { user, signOut } = useAuth();
   const [menuOpen, setMenuOpen] = useState(false);
 
-  if (!user) return null; // RequireRole already handles this case
+  if (!user?.role) return null; // RequireRole already handles this case
 
   return (
     <div className="min-h-screen bg-cream font-sans text-ink">
