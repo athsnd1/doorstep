@@ -1,75 +1,35 @@
-# React + TypeScript + Vite
+# Frontend Guidelines
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+Anyone working on the frontend **must know and use** the tools below.
 
-Currently, two official plugins are available:
+## Tailwind CSS
+Use it for all styling.
+- Style elements with Tailwind utility classes.
+- Avoid custom CSS files and inline styles unless there is no reasonable alternative.
+- Use the responsive prefixes (`sm:`, `md:`, `lg:`) to make layouts work on all screen sizes.
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+## shadcn/ui
+Use it for UI components.
+- Check whether shadcn/ui has a component before building your own.
+- Add components with `npx shadcn@latest add <component-name>`.
+- Import them from `@/components/ui` and customise them with Tailwind classes.
 
-## React Compiler
+## Axios
+Use it for all backend requests, **only through the API helper at `src/config/api.ts`**.
+- Import the helper wherever you need to call the backend.
+- Do not import `axios` directly to make requests, and do not use `fetch`.
+- Keep shared settings (base URL, headers, auth token, interceptors) in the helper.
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+## TanStack Query
+Use it to manage data from the backend.
+- Use `useQuery` to read data and `useMutation` to create, update or delete it.
+- Call the API helper inside your query and mutation functions.
+- Give each query a clear, unique query key.
+- After a successful mutation, invalidate the related queries so the UI stays up to date.
+- Use the built-in loading and error states. Do not fetch data inside `useEffect`.
 
-## Expanding the ESLint configuration
-
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
-
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
-
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
-
-```
-
-You can also install [eslint-plugin-react-x](https://npmx.dev/package/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://npmx.dev/package/eslint-plugin-react-dom) for React-specific lint rules:
-
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
-
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
-
-```
+## react-hot-toast
+Use it for toast notifications.
+- Use `toast.success()` and `toast.error()` to report the result of an action.
+- Use `toast.promise()` to show loading, success and error messages for one request.
+- Do not use `alert()`.
