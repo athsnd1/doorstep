@@ -17,4 +17,4 @@ export const VerificationPage = lazy(() => import("../pages/admin_pages/Verifica
 //landlord and agent identity verification page
 export const VerifyIdentityPage = lazy(() => import("../pages/VerifyIdentityPage"));
 
-export const CreateListingPage = lazy(() => import("../pages/CreatePropertyPage"));
+export const CreatePropertyPage = lazy(() => import("../pages/CreatePropertyPage"));
