@@ -1,18 +1,247 @@
-import { pgEnum, pgTable, text, timestamp, uuid } from 'drizzle-orm/pg-core';
 
-export const roleEnum = pgEnum('role', ['student', 'agent', 'landlord', 'admin']);
+import {
+  pgEnum,
+  pgTable,
+  text,
+  timestamp,
+  uuid,
+  numeric,
+  integer,
+  boolean,
+  doublePrecision,
+  uniqueIndex,
+  check,
+} from "drizzle-orm/pg-core";
 
-export const users = pgTable('users', {
-  id: uuid('id').defaultRandom().primaryKey(),
-  clerkId: text('clerk_id').notNull().unique(),
-  email: text('email'),
-  firstName: text('first_name'),
-  lastName: text('last_name'),
-  imageUrl: text('image_url'),
-  role: roleEnum('role'), // null until the user picks one
-  createdAt: timestamp('created_at').defaultNow().notNull(),
-  updatedAt: timestamp('updated_at').defaultNow().notNull().$onUpdate(() => new Date()),
+import { sql } from "drizzle-orm";
+
+// --------------------
+// ENUMS
+// --------------------
+
+export const roleEnum = pgEnum("role", [
+  "student",
+  "agent",
+  "landlord",
+  "admin",
+]);
+
+export const verificationStatusEnum = pgEnum(
+  "verification_status",
+  ["not_required", "pending", "approved", "rejected"]
+);
+
+export const propertyTypeEnum = pgEnum("property_type", [
+  "self_contain",
+  "one_bedroom",
+  "two_bedroom",
+  "three_bedroom",
+  "shared_room",
+]);
+
+export const listingPurposeEnum = pgEnum("listing_purpose", [
+  "rent",
+  "sale",
+]);
+
+export const propertyAvailabilityEnum = pgEnum(
+  "property_availability",
+  ["available", "rented", "sold", "unavailable"]
+);
+
+// --------------------
+// USERS
+// --------------------
+
+export const users = pgTable("users", {
+  id: uuid("id").defaultRandom().primaryKey(),
+
+  clerkId: text("clerk_id").notNull().unique(),
+
+  email: text("email"),
+  firstName: text("first_name"),
+  lastName: text("last_name"),
+  phone: text("phone"),
+  imageUrl: text("image_url"),
+
+  role: roleEnum("role"),
+
+  // Optional saved/preferred location
+  address: text("address"),
+  city: text("city"),
+  latitude: doublePrecision("latitude"),
+  longitude: doublePrecision("longitude"),
+
+  verificationStatus: verificationStatusEnum("verification_status")
+    .notNull()
+    .default("not_required"),
+
+  createdAt: timestamp("created_at")
+    .defaultNow()
+    .notNull(),
+
+  updatedAt: timestamp("updated_at")
+    .defaultNow()
+    .notNull()
+    .$onUpdate(() => new Date()),
 });
+
+// --------------------
+// PROPERTIES / LISTINGS
+// --------------------
+
+export const properties = pgTable("properties", {
+  id: uuid("id").defaultRandom().primaryKey(),
+
+  // Agent or landlord who submitted the listing
+  ownerId: uuid("owner_id")
+    .notNull()
+    .references(() => users.id),
+
+  title: text("title").notNull(),
+  description: text("description"),
+
+  type: propertyTypeEnum("type").notNull(),
+  purpose: listingPurposeEnum("purpose")
+    .notNull()
+    .default("rent"),
+
+  price: numeric("price", {
+    precision: 12,
+    scale: 2,
+  }).notNull(),
+
+  bedrooms: integer("bedrooms"),
+  bathrooms: integer("bathrooms"),
+
+  address: text("address").notNull(),
+  city: text("city").notNull(),
+  neighbourhood: text("neighbourhood"),
+
+  latitude: doublePrecision("latitude").notNull(),
+  longitude: doublePrecision("longitude").notNull(),
+
+  availability: propertyAvailabilityEnum("availability")
+    .notNull()
+    .default("available"),
+
+  verificationStatus: verificationStatusEnum("verification_status")
+    .notNull()
+    .default("pending"),
+
+  createdAt: timestamp("created_at")
+    .defaultNow()
+    .notNull(),
+
+  updatedAt: timestamp("updated_at")
+    .defaultNow()
+    .notNull()
+    .$onUpdate(() => new Date()),
+});
+
+// --------------------
+// PROPERTY IMAGES
+// --------------------
+
+export const propertyImages = pgTable("property_images", {
+  id: uuid("id").defaultRandom().primaryKey(),
+
+  propertyId: uuid("property_id")
+    .notNull()
+    .references(() => properties.id, { onDelete: "cascade" }),
+
+  imageUrl: text("image_url").notNull(),
+
+  isPrimary: boolean("is_primary")
+    .notNull()
+    .default(false),
+
+  sortOrder: integer("sort_order")
+    .notNull()
+    .default(0),
+
+  createdAt: timestamp("created_at")
+    .defaultNow()
+    .notNull(),
+});
+
+
+export const reviews = pgTable(
+  "reviews",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+
+    userId: uuid("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+
+    propertyId: uuid("property_id")
+      .notNull()
+      .references(() => properties.id, { onDelete: "cascade" }),
+
+    rating: integer("rating").notNull(),
+
+    comment: text("comment"),
+
+    createdAt: timestamp("created_at")
+      .defaultNow()
+      .notNull(),
+
+    updatedAt: timestamp("updated_at")
+      .defaultNow()
+      .notNull()
+      .$onUpdate(() => new Date()),
+  },
+  (table) => [
+    uniqueIndex("reviews_user_property_idx")
+      .on(table.userId, table.propertyId),
+
+    check(
+      "reviews_rating_check",
+      sql`${table.rating} BETWEEN 1 AND 5`
+    ),
+  ]
+);
+
+export const savedProperties = pgTable(
+  "saved_properties",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+
+    userId: uuid("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+
+    propertyId: uuid("property_id")
+      .notNull()
+      .references(() => properties.id, { onDelete: "cascade" }),
+
+    createdAt: timestamp("created_at")
+      .defaultNow()
+      .notNull(),
+  },
+  (table) => [
+    uniqueIndex("saved_properties_user_property_idx")
+      .on(table.userId, table.propertyId),
+  ]
+);
+
+
+// --------------------
+// TYPES
+// --------------------
 
 export type User = typeof users.$inferSelect;
 export type NewUser = typeof users.$inferInsert;
+
+export type Property = typeof properties.$inferSelect;
+export type NewProperty = typeof properties.$inferInsert;
+
+export type PropertyImage = typeof propertyImages.$inferSelect;
+export type NewPropertyImage = typeof propertyImages.$inferInsert;
+
+export type Review = typeof reviews.$inferSelect;
+export type NewReview = typeof reviews.$inferInsert;
+
+export type SavedProperty = typeof savedProperties.$inferSelect;
+export type NewSavedProperty = typeof savedProperties.$inferInsert;
