@@ -27,7 +27,7 @@ export default function Sidebar({ role, user, badges, open, onClose, onLogout }:
           open ? 'translate-x-0' : '-translate-x-full'
         }`}
       >
-        <div className="flex items-center justify-between px-2">
+        <div className="flex items-center justify-between px-2 pb-4 border-b border-ink/15">
           <span className="flex items-center gap-2 text-2xl font-bold font-grotesk">
             <img src="/logo-128.png" alt="" className="h-8 w-8" />
             Doorstep
@@ -69,7 +69,7 @@ export default function Sidebar({ role, user, badges, open, onClose, onLogout }:
             <p className="truncate text-sm font-bold">{user.name}</p>
             <p className="text-xs text-ink/70">{roleLabels[role]}</p>
           </div>
-          <button onClick={onLogout} aria-label="Log out" className="rounded-full p-2 hover:bg-blush">
+          <button onClick={onLogout} aria-label="Log out" className="rounded-full p-2 hover:bg-blush cursor-pointer">
             <LogOut size={18} />
           </button>
         </div>

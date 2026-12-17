@@ -8,6 +8,10 @@ import RequireRole from './RequireRole';
 import {
   LoginPage, SignUpPage, NotFoundPage,
   AdminHome, StudentHome, AgentHome, LandlordHome,
+  NotifsPage,
+  VerificationPage,
+  VerifyIdentityPage,
+  CreateListingPage,
 } from './LazyRoutes';
 import ChooseRolePage from '@/pages/ChooseRolePage';
 
@@ -33,6 +37,7 @@ export default function AppRoutes() {
         <Route path="/dashboard/student" element={<RequireRole role="student" />}>
           <Route element={<DashboardLayout />}>
             <Route index element={<StudentHome />} />
+            <Route path="notifications" element={<NotifsPage />} />
             {/* real student pages go here, above the catch-all */}
             <Route path="*" element={<NotFoundPage />} />
           </Route>
@@ -41,6 +46,7 @@ export default function AppRoutes() {
         <Route path="/dashboard/agent" element={<RequireRole role="agent" />}>
           <Route element={<DashboardLayout />}>
             <Route index element={<AgentHome />} />
+            <Route path="notifications" element={<NotifsPage />} />
             {/* real agent pages go here, above the catch-all */}
             <Route path="*" element={<NotFoundPage />} />
           </Route>
@@ -49,6 +55,9 @@ export default function AppRoutes() {
         <Route path="/dashboard/landlord" element={<RequireRole role="landlord" />}>
           <Route element={<DashboardLayout />}>
             <Route index element={<LandlordHome />} />
+            <Route path="notifications" element={<NotifsPage />} />
+            <Route path="verify-identity" element={<VerifyIdentityPage />} />
+            <Route path="create-listing" element={<CreateListingPage />} />
             {/* real landlord pages go here, above the catch-all */}
             <Route path="*" element={<NotFoundPage />} />
           </Route>
@@ -57,6 +66,8 @@ export default function AppRoutes() {
         <Route path="/dashboard/admin" element={<RequireRole role="admin" />}>
           <Route element={<DashboardLayout />}>
             <Route index element={<AdminHome />} />
+            <Route path="notifications" element={<NotifsPage />} />
+            <Route path="verification" element={<VerificationPage />} />
             {/* real admin pages go here, above the catch-all */}
             <Route path="*" element={<NotFoundPage />} />
           </Route>
