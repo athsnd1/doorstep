@@ -86,6 +86,96 @@ export const users = pgTable("users", {
     .$onUpdate(() => new Date()),
 });
 
+
+export const applicantTypeEnum = pgEnum("applicant_type", [
+  "agent",
+  "landlord",
+]);
+
+export const applicationStatusEnum = pgEnum("application_status", [
+  "pending",
+  "approved",
+  "rejected",
+]);
+
+export const verificationApplications = pgTable(
+  "verification_applications",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+
+    userId: uuid("user_id")
+      .notNull()
+      .references(() => users.id),
+
+    applicantType: applicantTypeEnum("applicant_type").notNull(),
+
+    status: applicationStatusEnum("status")
+      .notNull()
+      .default("pending"),
+
+    // Agent information
+    agencyName: text("agency_name"),
+    agencyAddress: text("agency_address"),
+    agencyPhone: text("agency_phone"),
+
+    // Landlord/ownership information
+    propertyAddress: text("property_address"),
+
+    // Additional explanation or evidence
+    authorizationDetails: text("authorization_details"),
+
+    rejectionReason: text("rejection_reason"),
+
+    reviewedBy: uuid("reviewed_by").references(() => users.id),
+    reviewedAt: timestamp("reviewed_at"),
+
+    submittedAt: timestamp("submitted_at")
+      .defaultNow()
+      .notNull(),
+
+    createdAt: timestamp("created_at")
+      .defaultNow()
+      .notNull(),
+  }
+);
+
+
+export const verificationDocumentTypeEnum = pgEnum(
+  "verification_document_type",
+  [
+    "government_id",
+    "ownership_document",
+    "authorization_letter",
+    "business_document",
+    "other",
+  ]
+);
+
+export const verificationDocuments = pgTable(
+  "verification_documents",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+
+    applicationId: uuid("application_id")
+      .notNull()
+      .references(() => verificationApplications.id, {
+        onDelete: "cascade",
+      }),
+
+    documentType: verificationDocumentTypeEnum("document_type")
+      .notNull(),
+
+    fileName: text("file_name").notNull(),
+    storageKey: text("storage_key").notNull(),
+    mimeType: text("mime_type").notNull(),
+
+    createdAt: timestamp("created_at")
+      .defaultNow()
+      .notNull(),
+  }
+);
+
+
 // --------------------
 // PROPERTIES / LISTINGS
 // --------------------
