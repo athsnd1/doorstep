@@ -8,3 +8,13 @@ export const AdminHome = lazy(() => import('../pages/admin_pages/AdminHome'));
 export const StudentHome = lazy(() => import('../pages/student_pages/StudentHome'));
 export const AgentHome = lazy(() => import('../pages/agent_pages/AgentHome'));
 export const LandlordHome = lazy(() => import('../pages/landlord_pages/LandlordHome'));
+
+export const NotifsPage = lazy(() => import("../pages/NotificationsPage"));
+
+//admin identity verification page
+export const VerificationPage = lazy(() => import("../pages/admin_pages/VerificationPage"));
+
+//landlord and agent identity verification page
+export const VerifyIdentityPage = lazy(() => import("../pages/VerifyIdentityPage"));
+
+export const CreateListingPage = lazy(() => import("../pages/CreateListingPage"));

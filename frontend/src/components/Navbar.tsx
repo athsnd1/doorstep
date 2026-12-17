@@ -1,5 +1,7 @@
 import { Bell } from 'lucide-react';
 import { roleLabels, type Role } from '../config/navigation';
+import { useNavigate } from 'react-router';
+import { AccountButton } from './AccountButton';
 
 interface Props {
   role: Role;
@@ -7,8 +9,11 @@ interface Props {
 }
 
 export default function Navbar({ role, hasNotifications }: Props) {
+  
+  const navigate = useNavigate();
+  
   return (
-    <header className="sticky top-0 z-30 flex items-center justify-between bg-cream/90 px-4 py-3 backdrop-blur font-grotesk">
+    <header className="sticky top-0 z-30 flex items-center justify-between bg-cream/90 px-4 py-3.5 mx-2 backdrop-blur font-grotesk border-b border-ink/15">
       <span className="text-lg font-bold">
         <span className="lg:hidden">
           Door<span className="text-primary">step</span>
@@ -17,15 +22,19 @@ export default function Navbar({ role, hasNotifications }: Props) {
       </span>
 
       <div className="flex items-center gap-3">
+        
+        <AccountButton />
+        
         <button
           aria-label="Notifications"
-          className="relative flex h-9 w-9 items-center justify-center rounded-full border border-ink/15 bg-white"
+          className="relative flex h-9 w-9 items-center justify-center rounded-full border border-ink/15 bg-white cursor-pointer hover:bg-blush transition-all" onClick={() => navigate(`/dashboard/${role}/notifications`)}
         >
           <Bell size={18} />
           {hasNotifications && (
             <span className="absolute right-0 top-0 h-2.5 w-2.5 rounded-full bg-primary" />
           )}
         </button>
+
         <span className="rounded-full bg-blush px-3 py-1 text-sm font-medium">
           {roleLabels[role]}
         </span>
