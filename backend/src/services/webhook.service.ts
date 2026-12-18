@@ -1,6 +1,6 @@
 import { eq } from 'drizzle-orm';
-import { db } from '../db/index.js';
-import { users, type NewUser } from '../db/schema.js';
+import { db } from '../db/index.ts';
+import { users, type NewUser } from '../db/schema.ts';
 
 export type UserSyncData = Pick<
   NewUser,

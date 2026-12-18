@@ -47,6 +47,7 @@ export default function AppRoutes() {
           <Route element={<DashboardLayout />}>
             <Route index element={<AgentHome />} />
             <Route path="notifications" element={<NotifsPage />} />
+            <Route path="verify-identity" element={<VerifyIdentityPage />} />
             {/* real agent pages go here, above the catch-all */}
             <Route path="*" element={<NotFoundPage />} />
           </Route>

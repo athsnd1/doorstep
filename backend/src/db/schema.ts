@@ -139,6 +139,32 @@ export const verificationApplications = pgTable(
   }
 );
 
+export const verificationAuditActionEnum = pgEnum(
+  "verification_audit_action",
+  ["document_viewed", "approved", "rejected"]
+);
+
+export const verificationAuditLogs = pgTable("verification_audit_logs", {
+  id: uuid("id").defaultRandom().primaryKey(),
+
+  applicationId: uuid("application_id")
+    .notNull()
+    .references(() => verificationApplications.id),
+
+  documentId: uuid("document_id").references(
+    () => verificationDocuments.id,
+    { onDelete: "set null" }
+  ),
+
+  adminId: uuid("admin_id")
+    .notNull()
+    .references(() => users.id),
+
+  action: verificationAuditActionEnum("action").notNull(),
+
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+
 
 export const verificationDocumentTypeEnum = pgEnum(
   "verification_document_type",
@@ -335,3 +361,12 @@ export type NewReview = typeof reviews.$inferInsert;
 
 export type SavedProperty = typeof savedProperties.$inferSelect;
 export type NewSavedProperty = typeof savedProperties.$inferInsert;
+
+export type VerificationApplication = typeof verificationApplications.$inferSelect;
+export type NewVerificationApplication = typeof verificationApplications.$inferInsert;
+
+export type VerificationDocument = typeof verificationDocuments.$inferSelect;
+export type NewVerificationDocument = typeof verificationDocuments.$inferInsert;
+
+export type VerificationAuditLog = typeof verificationAuditLogs.$inferSelect;
+export type NewVerificationAuditLog = typeof verificationAuditLogs.$inferInsert;
