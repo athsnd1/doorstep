@@ -2,8 +2,10 @@ import express from "express";
 import dotenv from "dotenv";
 import cors from "cors";
 import { clerkMiddleware } from "@clerk/express";
-import roleRoutes from "./routes/role.route.ts";
-import webhookRoutes from "./routes/webhook.routes.ts";
+import roleRoutes from "./routes/role.route.js";
+import webhookRoutes from "./routes/webhook.routes.js";
+import verificationRoutes from "./routes/verification.routes.js";
+import userRoutes from "./routes/users.routes.js";
 
 dotenv.config();
 
@@ -24,6 +26,8 @@ app.get("/health", (_req, res) => {
 });
 
 //register routes here:
-app.use("/api/users", roleRoutes)
+app.use("/api/users", roleRoutes);
+app.use("/api/verification", verificationRoutes);
+app.use("/api/users", userRoutes);
 
 export default app;

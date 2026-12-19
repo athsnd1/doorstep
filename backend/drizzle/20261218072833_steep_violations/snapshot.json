@@ -1,0 +1,951 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "068ccf21-ddc9-4590-9b54-2db63fd30ecf",
+  "prevIds": [
+    "2bbaa502-e3fb-4bb7-86c2-4c7106b1fdcc"
+  ],
+  "footprints": [
+    {
+      "statementType": "create_enum",
+      "statementTarget": [
+        "enum",
+        "public",
+        "applicant_type"
+      ],
+      "writes": [
+        "s|enum|public.applicant_type",
+        "n|enum|public.applicant_type",
+        "e|enum|public.applicant_type",
+        "n|type|public.applicant_type"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_enum",
+      "statementTarget": [
+        "enum",
+        "public",
+        "application_status"
+      ],
+      "writes": [
+        "s|enum|public.application_status",
+        "n|enum|public.application_status",
+        "e|enum|public.application_status",
+        "n|type|public.application_status"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_enum",
+      "statementTarget": [
+        "enum",
+        "public",
+        "verification_audit_action"
+      ],
+      "writes": [
+        "s|enum|public.verification_audit_action",
+        "n|enum|public.verification_audit_action",
+        "e|enum|public.verification_audit_action",
+        "n|type|public.verification_audit_action"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_enum",
+      "statementTarget": [
+        "enum",
+        "public",
+        "verification_document_type"
+      ],
+      "writes": [
+        "s|enum|public.verification_document_type",
+        "n|enum|public.verification_document_type",
+        "e|enum|public.verification_document_type",
+        "n|type|public.verification_document_type"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "verification_applications"
+      ],
+      "writes": [
+        "s|tbl|public.verification_applications",
+        "n|tbl|public.verification_applications",
+        "e|tbl|public.verification_applications",
+        "n|rel|public.verification_applications",
+        "n|type|public.verification_applications",
+        "n|rel|public.verification_applications_pkey"
+      ],
+      "reads": [
+        "n|sch|public",
+        "n|enum|public.applicant_type",
+        "n|enum|public.application_status"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "verification_audit_logs"
+      ],
+      "writes": [
+        "s|tbl|public.verification_audit_logs",
+        "n|tbl|public.verification_audit_logs",
+        "e|tbl|public.verification_audit_logs",
+        "n|rel|public.verification_audit_logs",
+        "n|type|public.verification_audit_logs",
+        "n|rel|public.verification_audit_logs_pkey"
+      ],
+      "reads": [
+        "n|sch|public",
+        "n|enum|public.verification_audit_action"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "verification_documents"
+      ],
+      "writes": [
+        "s|tbl|public.verification_documents",
+        "n|tbl|public.verification_documents",
+        "e|tbl|public.verification_documents",
+        "n|rel|public.verification_documents",
+        "n|type|public.verification_documents",
+        "n|rel|public.verification_documents_pkey"
+      ],
+      "reads": [
+        "n|sch|public",
+        "n|enum|public.verification_document_type"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "verification_applications"
+      ],
+      "writes": [
+        "s|fk|public.verification_applications.verification_applications_user_id_users_id_fkey",
+        "n|fk|public.verification_applications.verification_applications_user_id_users_id_fkey",
+        "e|fk|public.verification_applications.verification_applications_user_id_users_id_fkey",
+        "n|con|public.verification_applications.verification_applications_user_id_users_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.verification_applications",
+        "n|sch|public",
+        "n|tbl|public.users",
+        "n|sch|public",
+        "n|col|public.verification_applications.user_id",
+        "n|col|public.users.id",
+        "e|uniqueness|public.users.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "verification_applications"
+      ],
+      "writes": [
+        "s|fk|public.verification_applications.verification_applications_reviewed_by_users_id_fkey",
+        "n|fk|public.verification_applications.verification_applications_reviewed_by_users_id_fkey",
+        "e|fk|public.verification_applications.verification_applications_reviewed_by_users_id_fkey",
+        "n|con|public.verification_applications.verification_applications_reviewed_by_users_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.verification_applications",
+        "n|sch|public",
+        "n|tbl|public.users",
+        "n|sch|public",
+        "n|col|public.verification_applications.reviewed_by",
+        "n|col|public.users.id",
+        "e|uniqueness|public.users.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "verification_audit_logs"
+      ],
+      "writes": [
+        "s|fk|public.verification_audit_logs.verification_audit_logs_d1pK9UZIv9bY_fkey",
+        "n|fk|public.verification_audit_logs.verification_audit_logs_d1pK9UZIv9bY_fkey",
+        "e|fk|public.verification_audit_logs.verification_audit_logs_d1pK9UZIv9bY_fkey",
+        "n|con|public.verification_audit_logs.verification_audit_logs_d1pK9UZIv9bY_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.verification_audit_logs",
+        "n|sch|public",
+        "n|tbl|public.verification_applications",
+        "n|sch|public",
+        "n|col|public.verification_audit_logs.application_id",
+        "n|col|public.verification_applications.id",
+        "e|uniqueness|public.verification_applications.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "verification_audit_logs"
+      ],
+      "writes": [
+        "s|fk|public.verification_audit_logs.verification_audit_logs_aKWzSaSya3EI_fkey",
+        "n|fk|public.verification_audit_logs.verification_audit_logs_aKWzSaSya3EI_fkey",
+        "e|fk|public.verification_audit_logs.verification_audit_logs_aKWzSaSya3EI_fkey",
+        "n|con|public.verification_audit_logs.verification_audit_logs_aKWzSaSya3EI_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.verification_audit_logs",
+        "n|sch|public",
+        "n|tbl|public.verification_documents",
+        "n|sch|public",
+        "n|col|public.verification_audit_logs.document_id",
+        "n|col|public.verification_documents.id",
+        "e|uniqueness|public.verification_documents.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "verification_audit_logs"
+      ],
+      "writes": [
+        "s|fk|public.verification_audit_logs.verification_audit_logs_admin_id_users_id_fkey",
+        "n|fk|public.verification_audit_logs.verification_audit_logs_admin_id_users_id_fkey",
+        "e|fk|public.verification_audit_logs.verification_audit_logs_admin_id_users_id_fkey",
+        "n|con|public.verification_audit_logs.verification_audit_logs_admin_id_users_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.verification_audit_logs",
+        "n|sch|public",
+        "n|tbl|public.users",
+        "n|sch|public",
+        "n|col|public.verification_audit_logs.admin_id",
+        "n|col|public.users.id",
+        "e|uniqueness|public.users.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "verification_documents"
+      ],
+      "writes": [
+        "s|fk|public.verification_documents.verification_documents_hODJEy1cC6Dv_fkey",
+        "n|fk|public.verification_documents.verification_documents_hODJEy1cC6Dv_fkey",
+        "e|fk|public.verification_documents.verification_documents_hODJEy1cC6Dv_fkey",
+        "n|con|public.verification_documents.verification_documents_hODJEy1cC6Dv_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.verification_documents",
+        "n|sch|public",
+        "n|tbl|public.verification_applications",
+        "n|sch|public",
+        "n|col|public.verification_documents.application_id",
+        "n|col|public.verification_applications.id",
+        "e|uniqueness|public.verification_applications.id"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "verification_applications",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "verification_audit_logs",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "verification_documents",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "applicant_type",
+        "values": [
+          "agent",
+          "landlord"
+        ],
+        "entityType": "enums"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "application_status",
+        "values": [
+          "pending",
+          "approved",
+          "rejected"
+        ],
+        "entityType": "enums"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "verification_audit_action",
+        "values": [
+          "document_viewed",
+          "approved",
+          "rejected"
+        ],
+        "entityType": "enums"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "verification_document_type",
+        "values": [
+          "government_id",
+          "ownership_document",
+          "authorization_letter",
+          "business_document",
+          "other"
+        ],
+        "entityType": "enums"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "verification_applications",
+        "name": "id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "gen_random_uuid()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "verification_applications",
+        "name": "user_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "verification_applications",
+        "name": "applicant_type",
+        "type": "applicant_type",
+        "typeSchema": "public",
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "verification_applications",
+        "name": "status",
+        "type": "application_status",
+        "typeSchema": "public",
+        "notNull": true,
+        "dimensions": 0,
+        "default": "'pending'",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "verification_applications",
+        "name": "agency_name",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "verification_applications",
+        "name": "agency_address",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "verification_applications",
+        "name": "agency_phone",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "verification_applications",
+        "name": "property_address",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "verification_applications",
+        "name": "authorization_details",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "verification_applications",
+        "name": "rejection_reason",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "verification_applications",
+        "name": "reviewed_by",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "verification_applications",
+        "name": "reviewed_at",
+        "type": "timestamp",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "verification_applications",
+        "name": "submitted_at",
+        "type": "timestamp",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "verification_applications",
+        "name": "created_at",
+        "type": "timestamp",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "verification_audit_logs",
+        "name": "id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "gen_random_uuid()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "verification_audit_logs",
+        "name": "application_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "verification_audit_logs",
+        "name": "document_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "verification_audit_logs",
+        "name": "admin_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "verification_audit_logs",
+        "name": "action",
+        "type": "verification_audit_action",
+        "typeSchema": "public",
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "verification_audit_logs",
+        "name": "created_at",
+        "type": "timestamp",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "verification_documents",
+        "name": "id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "gen_random_uuid()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "verification_documents",
+        "name": "application_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "verification_documents",
+        "name": "document_type",
+        "type": "verification_document_type",
+        "typeSchema": "public",
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "verification_documents",
+        "name": "file_name",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "verification_documents",
+        "name": "storage_key",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "verification_documents",
+        "name": "mime_type",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "verification_documents",
+        "name": "created_at",
+        "type": "timestamp",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "verification_applications",
+        "name": "verification_applications_user_id_users_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "user_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "users",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "verification_applications",
+        "name": "verification_applications_reviewed_by_users_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "reviewed_by"
+        ],
+        "schemaTo": "public",
+        "tableTo": "users",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "verification_audit_logs",
+        "name": "verification_audit_logs_d1pK9UZIv9bY_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "application_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "verification_applications",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "verification_audit_logs",
+        "name": "verification_audit_logs_aKWzSaSya3EI_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "document_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "verification_documents",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "SET NULL",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "verification_audit_logs",
+        "name": "verification_audit_logs_admin_id_users_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "admin_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "users",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "verification_documents",
+        "name": "verification_documents_hODJEy1cC6Dv_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "application_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "verification_applications",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "CASCADE",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "verification_applications",
+        "name": "verification_applications_pkey",
+        "columns": [
+          "id"
+        ],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "verification_audit_logs",
+        "name": "verification_audit_logs_pkey",
+        "columns": [
+          "id"
+        ],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "verification_documents",
+        "name": "verification_documents_pkey",
+        "columns": [
+          "id"
+        ],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    }
+  ]
+}

@@ -31,7 +31,7 @@ const options: { role: ChosenRole; title: string; description: string; icon: Luc
 ];
 
 async function saveRole(role: ChosenRole) {
-  const { data } = await api.post('/users/role', { role });
+  const { data } = await api.post('/api/users/role', { role });
   return data;
 }
 

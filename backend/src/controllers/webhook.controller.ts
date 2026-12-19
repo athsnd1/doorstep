@@ -1,6 +1,6 @@
 import type { Request, Response } from 'express';
 import { verifyWebhook } from '@clerk/express/webhooks';
-import { deleteUserByClerkId, upsertUser, createUserIfMissing } from '../services/webhook.services.js';
+import { deleteUserByClerkId, upsertUser, createUserIfMissing } from '../services/webhook.service.ts';
 
 const roles = ['student', 'agent', 'landlord', 'admin'] as const;
 type Role = (typeof roles)[number];
