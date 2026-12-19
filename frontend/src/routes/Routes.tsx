@@ -30,7 +30,7 @@ export default function AppRoutes() {
         <Route path="/" element={<LandingPage />} />
         <Route path="/login/*" element={<LoginPage />} />
         <Route path="/sign-up/*" element={<SignUpPage />} />
-        <Route path="/preview-listings" element={<StudentListingsPage />} />
+
 
         <Route path="/choose-role" element={<ChooseRolePage />} />
 
