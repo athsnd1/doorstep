@@ -1,6 +1,5 @@
 import { Suspense } from 'react';
 import { Routes, Route, Navigate } from 'react-router';
-import StudentListingsPage from '../pages/student_pages/StudentListingsPage';
 import { useAuth } from '../auth/useAuth';
 import DashboardLayout from '../layouts/DashboardLayout';
 import LoadingPage from '../pages/LoadingPage';
@@ -9,7 +8,7 @@ import RequireRole from './RequireRole';
 import {
   LoginPage, SignUpPage, NotFoundPage,
   AdminHome, StudentHome, AgentHome, LandlordHome,
-  NotifsPage,
+  NotifsPage, StudentListingsPage,
   VerificationPage,
   VerifyIdentityPage,
   CreatePropertyPage,

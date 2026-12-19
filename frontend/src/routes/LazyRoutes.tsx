@@ -18,3 +18,4 @@ export const VerificationPage = lazy(() => import("../pages/admin_pages/Verifica
 export const VerifyIdentityPage = lazy(() => import("../pages/VerifyIdentityPage"));
 
 export const CreatePropertyPage = lazy(() => import("../pages/CreatePropertyPage"));
+export const StudentListingsPage = lazy(() => import("../pages/student_pages/StudentListingsPage"));
