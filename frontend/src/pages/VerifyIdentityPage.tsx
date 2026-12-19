@@ -6,6 +6,7 @@ import {
 } from "../hooks/useVerification";
 import DocumentPicker from "../components/verification/DocumentPicker";
 import type { DocumentDraft } from "../types/verification";
+import { useMyProfile } from "../hooks/useProfile";
 
 const inputClass =
   "w-full rounded-xl border border-ink/20 bg-white p-3 text-sm text-ink outline-none focus:border-red";
@@ -28,6 +29,9 @@ export default function VerifyIdentityPage() {
   const [documents, setDocuments] = useState<DocumentDraft[]>([]);
   const [error, setError] = useState("");
   const { data: status, isLoading: statusLoading } = useMyVerification();
+  const { data: profile } = useMyProfile();
+  const [phone, setPhone] = useState<string | null>(null);
+  const phoneValue = phone ?? profile?.phone ?? "";
 
   if (!isLoaded || statusLoading) {
     return <p className="p-6 text-ink/70">Loading...</p>;
@@ -87,6 +91,10 @@ export default function VerifyIdentityPage() {
     e.preventDefault();
     setError("");
 
+    if (!phoneValue.trim()) {
+      return setError("Phone number is required");
+    }
+
     if (isAgent && !agencyName.trim()) {
       return setError("Agency name is required");
     }
@@ -101,6 +109,7 @@ export default function VerifyIdentityPage() {
     }
 
     mutate({
+      phone: phoneValue,
       agencyName,
       agencyAddress,
       agencyPhone,
@@ -136,6 +145,21 @@ export default function VerifyIdentityPage() {
       )}
 
       <form onSubmit={handleSubmit} className="space-y-5 rounded-2xl bg-white p-5 border border-ink/15">
+        <div>
+          <Label>Your phone number</Label>
+          <input
+            type="tel"
+            inputMode="tel"
+            value={phoneValue}
+            onChange={(e) => setPhone(e.target.value)}
+            placeholder="0803 123 4567"
+            className={inputClass}
+          />
+          <p className="mt-1 text-xs text-ink/50">
+            Students will see this number on your listings so they can contact you.
+          </p>
+        </div>
+        
         {isAgent ? (
           <>
             <div>

@@ -2,6 +2,7 @@ import { Bell } from 'lucide-react';
 import { roleLabels, type Role } from '../config/navigation';
 import { useNavigate } from 'react-router';
 import { AccountButton } from './AccountButton';
+import VerificationBadge from './verification/VerificationBadge';
 
 interface Props {
   role: Role;
@@ -15,13 +16,18 @@ export default function Navbar({ role, hasNotifications }: Props) {
   return (
     <header className="sticky top-0 z-30 flex items-center justify-between bg-cream/90 px-4 py-3.5 mx-2 backdrop-blur font-grotesk border-b border-ink/15">
       <span className="text-lg font-bold">
-        <span className="lg:hidden">
-          Door<span className="text-primary">step</span>
+        <span className="lg:hidden flex items-center gap-1">
+          <img src="/logo-128.png" alt="" className="h-6 w-6" />
+          Doorstep
         </span>
         <span className="hidden lg:inline">{roleLabels[role]} Dashboard</span>
       </span>
 
       <div className="flex items-center gap-3">
+        
+        {(role === 'agent' || role === 'landlord') && (
+          <VerificationBadge role={role} />
+        )}
         
         <AccountButton />
         
@@ -35,9 +41,9 @@ export default function Navbar({ role, hasNotifications }: Props) {
           )}
         </button>
 
-        <span className="rounded-full bg-blush px-3 py-1 text-sm font-medium">
+        {/*<span className="rounded-full bg-blush px-3 py-1 text-sm font-medium">
           {roleLabels[role]}
-        </span>
+        </span>*/}
       </div>
     </header>
   );
