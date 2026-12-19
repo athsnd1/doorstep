@@ -1,5 +1,6 @@
 import { Suspense } from 'react';
 import { Routes, Route, Navigate } from 'react-router';
+import StudentListingsPage from '../pages/student_pages/StudentListingsPage';
 import { useAuth } from '../auth/useAuth';
 import DashboardLayout from '../layouts/DashboardLayout';
 import LoadingPage from '../pages/LoadingPage';
@@ -30,6 +31,7 @@ export default function AppRoutes() {
         <Route path="/login/*" element={<LoginPage />} />
         <Route path="/sign-up/*" element={<SignUpPage />} />
 
+
         <Route path="/choose-role" element={<ChooseRolePage />} />
 
         <Route path="/dashboard" element={<DashboardRedirect />} />
@@ -38,6 +40,7 @@ export default function AppRoutes() {
           <Route element={<DashboardLayout />}>
             <Route index element={<StudentHome />} />
             <Route path="notifications" element={<NotifsPage />} />
+            <Route path="listings" element={<StudentListingsPage />} />
             {/* real student pages go here, above the catch-all */}
             <Route path="*" element={<NotFoundPage />} />
           </Route>
@@ -74,7 +77,7 @@ export default function AppRoutes() {
           </Route>
         </Route>
 
-        
+
       </Routes>
     </Suspense>
   );
