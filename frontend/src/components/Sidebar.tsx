@@ -19,7 +19,7 @@ export default function Sidebar({ role, user, badges, open, onClose, onLogout }:
     <>
       {/* Dark overlay behind the menu on mobile */}
       {open && (
-        <div className="fixed inset-0 z-40 bg-primary lg:hidden" onClick={onClose} />
+        <div className="fixed inset-0 z-40 bg-primary/70 lg:hidden" onClick={onClose} />
       )}
 
       <aside
@@ -53,7 +53,7 @@ export default function Sidebar({ role, user, badges, open, onClose, onLogout }:
               <Icon size={20} />
               {label}
               {badges[key] > 0 && (
-                <span className="ml-auto min-w-5 rounded-full bg-ink px-1.5 text-center text-xs font-bold text-white">
+                <span className="ml-auto min-w-5 rounded-full bg-red px-1.5 text-center text-xs font-bold text-white">
                   {badges[key]}
                 </span>
               )}

@@ -34,7 +34,7 @@ export default function BottomNavbar({ role, badges, onMore }: Props) {
               >
                 <Icon size={20} />
                 {badges[key] > 0 && (
-                  <span className="absolute right-2 top-0 h-2 w-2 rounded-full bg-primary" />
+                  <span className="absolute right-2 top-0 h-2 w-2 rounded-full bg-red" />
                 )}
               </span>
               {short ?? label}

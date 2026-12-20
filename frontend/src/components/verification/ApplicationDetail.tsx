@@ -46,7 +46,7 @@ export default function ApplicationDetail({ application, onBack }: Props) {
   };
 
   return (
-    <div className="rounded-2xl bg-white p-5">
+    <div className="rounded-2xl bg-white p-5 border border-ink/15">
       <button
         type="button"
         onClick={onBack}

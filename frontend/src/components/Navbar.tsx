@@ -37,7 +37,7 @@ export default function Navbar({ role, hasNotifications }: Props) {
         >
           <Bell size={18} />
           {hasNotifications && (
-            <span className="absolute right-0 top-0 h-2.5 w-2.5 rounded-full bg-primary" />
+            <span className="absolute right-0 top-0 h-2.5 w-2.5 rounded-full bg-red" />
           )}
         </button>
 
