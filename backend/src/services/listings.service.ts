@@ -1,4 +1,4 @@
-import { eq } from "drizzle-orm";
+import { and, desc, eq, inArray } from "drizzle-orm";
 import { db } from "../db/index.js";
 import {
   users,
@@ -161,4 +161,57 @@ export async function createListing({ clerkId, body, files }: CreateListingInput
     await deleteListingImages(uploaded.map((img) => img.storageKey));
     throw err;
   }
+}
+
+export async function listMyListings(clerkId: string) {
+  const [user] = await db
+    .select()
+    .from(users)
+    .where(eq(users.clerkId, clerkId));
+
+  if (!user) throw httpError(404, "User not found");
+  if (user.role !== "agent" && user.role !== "landlord") {
+    throw httpError(403, "Only agents and landlords have listings");
+  }
+
+  const listings = await db
+    .select({
+      id: properties.id,
+      title: properties.title,
+      type: properties.type,
+      price: properties.price,
+      neighbourhood: properties.neighbourhood,
+      city: properties.city,
+      verificationStatus: properties.verificationStatus,
+      rejectionReason: properties.rejectionReason,
+      reviewedAt: properties.reviewedAt,
+      createdAt: properties.createdAt,
+    })
+    .from(properties)
+    .where(eq(properties.ownerId, user.id))
+    .orderBy(desc(properties.createdAt));
+
+  if (listings.length === 0) return [];
+
+  const covers = await db
+    .select({
+      propertyId: propertyImages.propertyId,
+      imageUrl: propertyImages.imageUrl,
+    })
+    .from(propertyImages)
+    .where(
+      and(
+        inArray(
+          propertyImages.propertyId,
+          listings.map((l) => l.id)
+        ),
+        eq(propertyImages.isPrimary, true)
+      )
+    );
+
+  return listings.map((listing) => ({
+    ...listing,
+    coverImageUrl:
+      covers.find((c) => c.propertyId === listing.id)?.imageUrl ?? null,
+  }));
 }

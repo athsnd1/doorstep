@@ -74,3 +74,23 @@ export type ReviewListingInput = {
   decision: "approved" | "rejected";
   rejectionReason?: string;
 };
+
+export type ApprovalStatus =
+  | "not_required"
+  | "pending"
+  | "approved"
+  | "rejected";
+
+export type MyListing = {
+  id: string;
+  title: string;
+  type: PropertyType;
+  price: string;
+  neighbourhood: string | null;
+  city: string;
+  verificationStatus: ApprovalStatus;
+  rejectionReason: string | null;
+  reviewedAt: string | null;
+  createdAt: string;
+  coverImageUrl: string | null;
+};

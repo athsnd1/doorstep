@@ -7,6 +7,7 @@ import type {
   CreateListingResponse,
   PendingListing,
   ReviewListingInput,
+  MyListing
 } from "../types/listings";
 
 export function useCreateListing() {
@@ -106,6 +107,16 @@ export function useReviewListing() {
     },
     onSettled: () => {
       queryClient.invalidateQueries({ queryKey: ["listings"] });
+    },
+  });
+}
+
+export function useMyListings() {
+  return useQuery({
+    queryKey: ["listings", "mine"],
+    queryFn: async () => {
+      const { data } = await api.get<MyListing[]>("/api/listings/mine");
+      return data;
     },
   });
 }

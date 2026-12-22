@@ -1,6 +1,6 @@
 import type { Request, Response } from "express";
 import { getAuth } from "@clerk/express";
-import { createListing } from "../services/listings.service.js";
+import { createListing, listMyListings } from "../services/listings.service.js";
 import {
   listPendingListings,
   reviewListing,
@@ -53,6 +53,17 @@ export async function reviewListingHandler(req: Request, res: Response) {
       req.body?.rejectionReason
     );
     return res.json(result);
+  } catch (err) {
+    return handleError(res, err);
+  }
+}
+
+export async function getMyListings(req: Request, res: Response) {
+  const { userId } = getAuth(req);
+  if (!userId) return res.status(401).json({ message: "Unauthorized" });
+
+  try {
+    return res.json(await listMyListings(userId));
   } catch (err) {
     return handleError(res, err);
   }
