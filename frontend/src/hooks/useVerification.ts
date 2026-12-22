@@ -9,6 +9,7 @@ import type {
 } from "../types/verification.ts";
 import { isAxiosError } from "axios";
 import type { SubmitApplicationInput } from "../types/verification.ts";
+import { getErrorMessage } from "../lib/errors";
 
 
 export function usePendingApplications() {
@@ -61,8 +62,9 @@ export function useReviewApplication() {
       );
     },
     onError: (err, _vars, ctx) => {
-      toast.error("Could not save decision", { id: ctx?.toastId });
-      console.error(err);
+      toast.error(getErrorMessage(err, "Could not save decision"), {
+        id: ctx?.toastId,
+      });
     },
     onSettled: () => {
       queryClient.invalidateQueries({ queryKey: ["verification", "pending"] });
@@ -110,12 +112,9 @@ export function useSubmitApplication() {
       toast.success("Application submitted", { id: ctx?.toastId });
     },
     onError: (err, _vars, ctx) => {
-      const message =
-        isAxiosError(err) && err.response?.data?.message
-          ? err.response.data.message
-          : "Could not submit application";
-      toast.error(message, { id: ctx?.toastId });
-      console.error(err);
+      toast.error(getErrorMessage(err, "Could not submit application"), {
+        id: ctx?.toastId,
+      });
     },
     onSettled: () => {
       queryClient.invalidateQueries({ queryKey: ["verification", "me"] });
