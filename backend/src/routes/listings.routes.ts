@@ -3,7 +3,12 @@ import {
   uploadListingImages,
   MAX_LISTING_IMAGES,
 } from "../middlewares/upload.middleware.js";
-import { createListingHandler } from "../controllers/listings.controller.js";
+import { requireAdmin } from "../middlewares/require-admin.middleware.js";
+import {
+  createListingHandler,
+  getPendingListings,
+  reviewListingHandler,
+} from "../controllers/listings.controller.js";
 
 const router = Router();
 
@@ -15,5 +20,8 @@ const handleUpload = (req: any, res: any, next: any) =>
   });
 
 router.post("/", handleUpload, createListingHandler);
+// Admins only
+router.get("/admin/pending", requireAdmin, getPendingListings);
+router.patch("/admin/:listingId/review", requireAdmin, reviewListingHandler);
 
 export default router;

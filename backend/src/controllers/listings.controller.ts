@@ -1,6 +1,10 @@
 import type { Request, Response } from "express";
 import { getAuth } from "@clerk/express";
 import { createListing } from "../services/listings.service.js";
+import {
+  listPendingListings,
+  reviewListing,
+} from "../services/admin-listings.service.js";
 
 export async function createListingHandler(req: Request, res: Response) {
   const { userId } = getAuth(req);
@@ -22,5 +26,34 @@ export async function createListingHandler(req: Request, res: Response) {
     return res.status(status).json({
       message: err.status ? err.message : "Something went wrong",
     });
+  }
+}
+
+function handleError(res: Response, err: any) {
+  const status = err.status ?? 500;
+  return res
+    .status(status)
+    .json({ message: err.status ? err.message : "Something went wrong" });
+}
+
+export async function getPendingListings(_req: Request, res: Response) {
+  try {
+    return res.json(await listPendingListings());
+  } catch (err) {
+    return handleError(res, err);
+  }
+}
+
+export async function reviewListingHandler(req: Request, res: Response) {
+  try {
+    const result = await reviewListing(
+      req.params.listingId as string,
+      res.locals.adminId,
+      req.body?.decision,
+      req.body?.rejectionReason
+    );
+    return res.json(result);
+  } catch (err) {
+    return handleError(res, err);
   }
 }
