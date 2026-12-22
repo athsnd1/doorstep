@@ -10,7 +10,7 @@ import {
   AdminHome, StudentHome, AgentHome, LandlordHome,
   NotifsPage, StudentListingsPage,
   VerificationPage,
-  VerifyIdentityPage,
+  VerifyIdentityPage, ApprovalsPage,
   CreatePropertyPage, ListingsApplicationsPage
 } from './LazyRoutes';
 import ChooseRolePage from '@/pages/ChooseRolePage';
@@ -74,7 +74,7 @@ export default function AppRoutes() {
             <Route index element={<AdminHome />} />
             <Route path="notifications" element={<NotifsPage />} />
             <Route path="verification" element={<VerificationPage />} />
-            
+            <Route path="approvals" element={<ApprovalsPage />} />
             {/* real admin pages go here, above the catch-all */}
             <Route path="*" element={<NotFoundPage />} />
           </Route>

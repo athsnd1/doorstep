@@ -1,10 +1,12 @@
-import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import toast from "react-hot-toast";
 import api from "../config/api";
 import { getErrorMessage } from "../lib/errors";
 import type {
   CreateListingInput,
   CreateListingResponse,
+  PendingListing,
+  ReviewListingInput,
 } from "../types/listings";
 
 export function useCreateListing() {
@@ -54,6 +56,51 @@ export function useCreateListing() {
     },
     onError: (err, _vars, ctx) => {
       toast.error(getErrorMessage(err, "Could not submit listing"), {
+        id: ctx?.toastId,
+      });
+    },
+    onSettled: () => {
+      queryClient.invalidateQueries({ queryKey: ["listings"] });
+    },
+  });
+}
+
+export function usePendingListings() {
+  return useQuery({
+    queryKey: ["listings", "pending"],
+    queryFn: async () => {
+      const { data } = await api.get<PendingListing[]>(
+        "/api/listings/admin/pending"
+      );
+      return data;
+    },
+  });
+}
+
+export function useReviewListing() {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: async ({
+      listingId,
+      decision,
+      rejectionReason,
+    }: ReviewListingInput) => {
+      const { data } = await api.patch(
+        `/api/listings/admin/${listingId}/review`,
+        { decision, rejectionReason }
+      );
+      return data;
+    },
+    onMutate: () => ({ toastId: toast.loading("Saving decision...") }),
+    onSuccess: (_data, vars, ctx) => {
+      toast.success(
+        vars.decision === "approved" ? "Listing approved" : "Listing rejected",
+        { id: ctx?.toastId }
+      );
+    },
+    onError: (err, _vars, ctx) => {
+      toast.error(getErrorMessage(err, "Could not save decision"), {
         id: ctx?.toastId,
       });
     },

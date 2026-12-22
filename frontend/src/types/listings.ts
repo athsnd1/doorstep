@@ -1,3 +1,5 @@
+import type { UserRole } from "./profile";
+
 export type PropertyType =
   | "hostel"
   | "self_contain"
@@ -32,4 +34,43 @@ export type CreateListingInput = {
 export type CreateListingResponse = {
   id: string;
   verificationStatus: "not_required" | "pending" | "approved" | "rejected";
+};
+
+export type PendingListingImage = {
+  id: string;
+  propertyId: string;
+  imageUrl: string;
+  isPrimary: boolean;
+  sortOrder: number;
+};
+
+export type PendingListing = {
+  id: string;
+  title: string;
+  description: string | null;
+  type: PropertyType;
+  price: string; // comes from the database as a string, e.g. "350000.00"
+  bedrooms: number | null;
+  bathrooms: number | null;
+  address: string;
+  city: string;
+  neighbourhood: string | null;
+  contactPhone: string;
+  amenities: string[];
+  createdAt: string;
+  owner: {
+    id: string;
+    firstName: string | null;
+    lastName: string | null;
+    email: string | null;
+    phone: string | null;
+    role: UserRole | null;
+  };
+  images: PendingListingImage[];
+};
+
+export type ReviewListingInput = {
+  listingId: string;
+  decision: "approved" | "rejected";
+  rejectionReason?: string;
 };
