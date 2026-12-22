@@ -1,4 +1,4 @@
-import type { Amenity, PropertyType } from "../types/listings";
+import type { Amenity, PropertyType, Availability } from "../types/listings";
 
 export const PROPERTY_TYPE_LABELS: Record<PropertyType, string> = {
   hostel: "Hostel",
@@ -14,4 +14,11 @@ export const AMENITY_LABELS: Record<Amenity, string> = {
   ac: "AC",
   water_supply: "Water supply",
   power_backup: "Power backup",
+};
+
+export const AVAILABILITY_LABELS: Record<Availability, string> = {
+  available: "Available",
+  rented: "Rented",
+  sold: "Sold",
+  unavailable: "Unavailable",
 };

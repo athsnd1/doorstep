@@ -62,7 +62,7 @@ export const navigation: Record<Role, NavItem[]> = {
   ],
   landlord: [
     { key: 'dashboard', label: 'Dashboard', path: '/dashboard/landlord', icon: LayoutDashboard, tab: true },
-    { key: 'properties', label: 'My Properties', short: 'Properties', path: '/dashboard/landlord/properties', icon: Building2, tab: true },
+    { key: 'listings', label: 'My Listings', short: 'Listings', path: '/dashboard/landlord/listings', icon: Building2, tab: true },
     { key: 'create-listing', label: 'Create Listing', short: 'Create', path: '/dashboard/landlord/create-listing', icon: Plus },
     { key: 'verification', label: 'Verification', short: 'Verify', path: '/dashboard/landlord/verify-identity', icon: ShieldCheck },
     { key: 'applications', label: 'Applications', path: '/dashboard/landlord/applications', icon: ClipboardCheck },

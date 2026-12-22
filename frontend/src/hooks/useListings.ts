@@ -7,7 +7,7 @@ import type {
   CreateListingResponse,
   PendingListing,
   ReviewListingInput,
-  MyListing
+  MyListing, ApprovalStatus, UpdateListingInput
 } from "../types/listings";
 
 export function useCreateListing() {
@@ -117,6 +117,57 @@ export function useMyListings() {
     queryFn: async () => {
       const { data } = await api.get<MyListing[]>("/api/listings/mine");
       return data;
+    },
+  });
+}
+
+export function useUpdateListing() {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: async ({ listingId, changes }: UpdateListingInput) => {
+      const { data } = await api.patch<{
+        id: string;
+        verificationStatus: ApprovalStatus;
+      }>(`/api/listings/${listingId}`, changes);
+      return data;
+    },
+    onMutate: () => ({ toastId: toast.loading("Saving...") }),
+    onSuccess: (_data, _vars, ctx) => {
+      toast.success("Changes saved", { id: ctx?.toastId });
+    },
+    onError: (err, _vars, ctx) => {
+      toast.error(getErrorMessage(err, "Could not save changes"), {
+        id: ctx?.toastId,
+      });
+    },
+    onSettled: () => {
+      queryClient.invalidateQueries({ queryKey: ["listings"] });
+    },
+  });
+}
+
+export function useDeleteListing() {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: async (listingId: string) => {
+      const { data } = await api.delete<{ id: string }>(
+        `/api/listings/${listingId}`
+      );
+      return data;
+    },
+    onMutate: () => ({ toastId: toast.loading("Deleting listing...") }),
+    onSuccess: (_data, _vars, ctx) => {
+      toast.success("Listing deleted", { id: ctx?.toastId });
+    },
+    onError: (err, _vars, ctx) => {
+      toast.error(getErrorMessage(err, "Could not delete listing"), {
+        id: ctx?.toastId,
+      });
+    },
+    onSettled: () => {
+      queryClient.invalidateQueries({ queryKey: ["listings"] });
     },
   });
 }

@@ -1,4 +1,5 @@
-import { and, desc, eq, inArray } from "drizzle-orm";
+import { and, asc, desc, eq, inArray } from "drizzle-orm";
+import { assertUuid } from "./admin-verification.service.js";
 import { db } from "../db/index.js";
 import {
   users,
@@ -20,7 +21,11 @@ const httpError = (status: number, message: string) =>
   Object.assign(new Error(message), { status });
 
 const str = (value: unknown) =>
-  typeof value === "string" ? value.trim() : "";
+  typeof value === "string"
+    ? value.trim()
+    : typeof value === "number"
+      ? String(value)
+      : "";
 
 function requiredText(value: unknown, label: string, max: number) {
   const text = str(value);
@@ -49,6 +54,46 @@ function optionalInt(value: unknown, label: string, max: number) {
   return n;
 }
 
+const parsers = {
+  title: (v: unknown) => requiredText(v, "Title", 100),
+  description: (v: unknown) => optionalText(v, "Description", 2000),
+  type: (v: unknown) => {
+    const type = str(v);
+    if (!(propertyTypeEnum.enumValues as readonly string[]).includes(type)) {
+      throw httpError(400, "Choose a valid property type");
+    }
+    return type as PropertyType;
+  },
+  price: (v: unknown) => {
+    const price = Number(str(v));
+    if (!Number.isFinite(price) || price <= 0 || price > MAX_PRICE) {
+      throw httpError(400, "Enter a valid rent amount");
+    }
+    return price.toFixed(2);
+  },
+  bedrooms: (v: unknown) => optionalInt(v, "Bedrooms", 20),
+  bathrooms: (v: unknown) => optionalInt(v, "Bathrooms", 20),
+  address: (v: unknown) => requiredText(v, "Address", 200),
+  city: (v: unknown) => requiredText(v, "City", 80),
+  neighbourhood: (v: unknown) => requiredText(v, "Area", 80),
+  contactPhone: (v: unknown) => {
+    const phone = normalizeNigerianPhone(str(v));
+    if (!phone) {
+      throw httpError(400, "Enter a valid Nigerian mobile number for contact");
+    }
+    return phone;
+  },
+  amenities: (v: unknown) => {
+    const amenities = [
+      ...new Set(([] as unknown[]).concat(v ?? []).map(str).filter(Boolean)),
+    ];
+    if (!amenities.every((a) => AMENITIES.includes(a))) {
+      throw httpError(400, "Invalid amenity selected");
+    }
+    return amenities;
+  },
+};
+
 type CreateListingInput = {
   clerkId: string;
   body: Record<string, any>;
@@ -70,45 +115,21 @@ export async function createListing({ clerkId, body, files }: CreateListingInput
   }
 
   // Validate every field before touching storage
-  const title = requiredText(body.title, "Title", 100);
-  const description = optionalText(body.description, "Description", 2000);
-
-  const type = str(body.type);
-  if (!(propertyTypeEnum.enumValues as readonly string[]).includes(type)) {
-    throw httpError(400, "Choose a valid property type");
-  }
-
-  const price = Number(str(body.price));
-  if (!Number.isFinite(price) || price <= 0 || price > MAX_PRICE) {
-    throw httpError(400, "Enter a valid rent amount");
-  }
-
-  const bedrooms = optionalInt(body.bedrooms, "Bedrooms", 20);
-  const bathrooms = optionalInt(body.bathrooms, "Bathrooms", 20);
-
-  const address = requiredText(body.address, "Address", 200);
-  const city = requiredText(body.city, "City", 80);
-  const neighbourhood = requiredText(body.neighbourhood, "Area", 80);
+  const title = parsers.title(body.title);
+  const description = parsers.description(body.description);
+  const type = parsers.type(body.type);
+  const price = parsers.price(body.price);
+  const bedrooms = parsers.bedrooms(body.bedrooms);
+  const bathrooms = parsers.bathrooms(body.bathrooms);
+  const address = parsers.address(body.address);
+  const city = parsers.city(body.city);
+  const neighbourhood = parsers.neighbourhood(body.neighbourhood);
 
   // Contact number: the one in the form, else the owner's saved phone
-  const contactPhone = normalizeNigerianPhone(
+  const contactPhone = parsers.contactPhone(
     str(body.contactPhone) || user.phone || ""
   );
-  if (!contactPhone) {
-    throw httpError(400, "Enter a valid Nigerian mobile number for contact");
-  }
-
-  const amenities = [
-    ...new Set(
-      ([] as unknown[])
-        .concat(body.amenities ?? [])
-        .map(str)
-        .filter(Boolean)
-    ),
-  ];
-  if (!amenities.every((a) => AMENITIES.includes(a))) {
-    throw httpError(400, "Invalid amenity selected");
-  }
+  const amenities = parsers.amenities(body.amenities);
 
   if (files.length === 0) throw httpError(400, "Add at least one photo");
   if (files.length > MAX_IMAGES) {
@@ -129,8 +150,8 @@ export async function createListing({ clerkId, body, files }: CreateListingInput
           ownerId: user.id,
           title,
           description,
-          type: type as PropertyType,
-          price: price.toFixed(2),
+          type,
+          price,
           bedrooms,
           bathrooms,
           address,
@@ -183,6 +204,7 @@ export async function listMyListings(clerkId: string) {
       neighbourhood: properties.neighbourhood,
       city: properties.city,
       verificationStatus: properties.verificationStatus,
+      availability: properties.availability,
       rejectionReason: properties.rejectionReason,
       reviewedAt: properties.reviewedAt,
       createdAt: properties.createdAt,
@@ -214,4 +236,347 @@ export async function listMyListings(clerkId: string) {
     coverImageUrl:
       covers.find((c) => c.propertyId === listing.id)?.imageUrl ?? null,
   }));
+}
+
+export async function getListing(clerkId: string, listingId: string) {
+  assertUuid(listingId);
+
+  const [user] = await db
+    .select()
+    .from(users)
+    .where(eq(users.clerkId, clerkId));
+  if (!user) throw httpError(404, "User not found");
+
+  const [row] = await db
+    .select({
+      id: properties.id,
+      ownerId: properties.ownerId,
+      title: properties.title,
+      description: properties.description,
+      type: properties.type,
+      purpose: properties.purpose,
+      price: properties.price,
+      bedrooms: properties.bedrooms,
+      bathrooms: properties.bathrooms,
+      address: properties.address,
+      city: properties.city,
+      neighbourhood: properties.neighbourhood,
+      contactPhone: properties.contactPhone,
+      amenities: properties.amenities,
+      availability: properties.availability,
+      verificationStatus: properties.verificationStatus,
+      rejectionReason: properties.rejectionReason,
+      createdAt: properties.createdAt,
+      owner: {
+        firstName: users.firstName,
+        lastName: users.lastName,
+        role: users.role,
+      },
+    })
+    .from(properties)
+    .innerJoin(users, eq(properties.ownerId, users.id))
+    .where(eq(properties.id, listingId));
+
+  const isOwner = row?.ownerId === user.id;
+
+  // Rejected listings are only visible to their owner and to admins
+  if (
+    !row ||
+    (row.verificationStatus === "rejected" && !isOwner && user.role !== "admin")
+  ) {
+    throw httpError(404, "Listing not found");
+  }
+
+  const images = await db
+    .select({
+      id: propertyImages.id,
+      imageUrl: propertyImages.imageUrl,
+      isPrimary: propertyImages.isPrimary,
+      sortOrder: propertyImages.sortOrder,
+    })
+    .from(propertyImages)
+    .where(eq(propertyImages.propertyId, listingId))
+    .orderBy(asc(propertyImages.sortOrder));
+
+  const { ownerId: _ownerId, rejectionReason, ...listing } = row;
+
+  return {
+    ...listing,
+    // The rejection reason is only for the owner
+    rejectionReason: isOwner ? rejectionReason : null,
+    isOwner,
+    images,
+  };
+}
+
+const EDITABLE_FIELDS = [
+  "title",
+  "description",
+  "type",
+  "price",
+  "bedrooms",
+  "bathrooms",
+  "address",
+  "city",
+  "neighbourhood",
+  "contactPhone",
+  "amenities",
+] as const;
+
+const AVAILABILITY_VALUES = ["available", "rented", "unavailable"];
+
+export async function updateListing(
+  clerkId: string,
+  listingId: string,
+  body: Record<string, any>
+) {
+  assertUuid(listingId);
+
+  const [user] = await db
+    .select()
+    .from(users)
+    .where(eq(users.clerkId, clerkId));
+
+  if (!user) throw httpError(404, "User not found");
+  if (user.role !== "agent" && user.role !== "landlord") {
+    throw httpError(403, "Only agents and landlords can edit listings");
+  }
+
+  // Only the owner can edit. Anyone else gets a 404, same as a missing listing
+  const [property] = await db
+    .select()
+    .from(properties)
+    .where(and(eq(properties.id, listingId), eq(properties.ownerId, user.id)));
+
+  if (!property) throw httpError(404, "Listing not found");
+
+  const changes: Record<string, unknown> = {};
+  let contentChanged = false;
+
+  for (const key of EDITABLE_FIELDS) {
+    if (!(key in body)) continue;
+    const value = parsers[key](body[key]);
+    if (JSON.stringify(value) !== JSON.stringify(property[key])) {
+      changes[key] = value;
+      contentChanged = true;
+    }
+  }
+
+  if ("availability" in body) {
+    const availability = str(body.availability);
+    if (!AVAILABILITY_VALUES.includes(availability)) {
+      throw httpError(400, "Choose a valid availability");
+    }
+    if (availability !== property.availability) {
+      changes.availability = availability;
+    }
+  }
+
+  // Nothing actually changed
+  if (Object.keys(changes).length === 0) {
+    return { id: property.id, verificationStatus: property.verificationStatus };
+  }
+
+  // Changing what the admin looked at sends the listing back for review
+  if (contentChanged && property.verificationStatus !== "pending") {
+    changes.verificationStatus = "pending";
+    changes.rejectionReason = null;
+    changes.reviewedBy = null;
+    changes.reviewedAt = null;
+  }
+
+  const [updated] = await db
+    .update(properties)
+    .set(changes as Partial<typeof properties.$inferInsert>)
+    .where(eq(properties.id, property.id))
+    .returning({
+      id: properties.id,
+      verificationStatus: properties.verificationStatus,
+    });
+
+  return updated;
+}
+
+const SEND_BACK_FOR_REVIEW = {
+  verificationStatus: "pending",
+  rejectionReason: null,
+  reviewedBy: null,
+  reviewedAt: null,
+} as const;
+
+// Shared check for owner-only actions. Anyone else gets a 404,
+// the same as a listing that does not exist.
+async function getOwnedListing(clerkId: string, listingId: string) {
+  assertUuid(listingId);
+
+  const [user] = await db
+    .select()
+    .from(users)
+    .where(eq(users.clerkId, clerkId));
+
+  if (!user) throw httpError(404, "User not found");
+  if (user.role !== "agent" && user.role !== "landlord") {
+    throw httpError(403, "Only agents and landlords can manage listings");
+  }
+
+  const [property] = await db
+    .select()
+    .from(properties)
+    .where(and(eq(properties.id, listingId), eq(properties.ownerId, user.id)));
+
+  if (!property) throw httpError(404, "Listing not found");
+
+  return { user, property };
+}
+
+export async function deleteListing(clerkId: string, listingId: string) {
+  const { property } = await getOwnedListing(clerkId, listingId);
+
+  // Remember the files before their rows disappear
+  const images = await db
+    .select({ storageKey: propertyImages.storageKey })
+    .from(propertyImages)
+    .where(eq(propertyImages.propertyId, property.id));
+
+  // Photos, reviews and saved entries are removed by the database (cascade)
+  await db.delete(properties).where(eq(properties.id, property.id));
+
+  // The listing is already gone, so a storage hiccup must not look like a failure
+  try {
+    await deleteListingImages(images.map((i) => i.storageKey));
+  } catch (err) {
+    console.error(`Photo cleanup failed for deleted listing ${property.id}`, err);
+  }
+
+  return { id: property.id };
+}
+
+export async function addListingImages(
+  clerkId: string,
+  listingId: string,
+  files: Express.Multer.File[]
+) {
+  const { user, property } = await getOwnedListing(clerkId, listingId);
+
+  if (files.length === 0) throw httpError(400, "Add at least one photo");
+
+  const existing = await db
+    .select({ sortOrder: propertyImages.sortOrder })
+    .from(propertyImages)
+    .where(eq(propertyImages.propertyId, property.id));
+
+  if (existing.length + files.length > MAX_IMAGES) {
+    throw httpError(400, `A listing can have up to ${MAX_IMAGES} photos`);
+  }
+
+  const nextOrder =
+    existing.reduce((max, img) => Math.max(max, img.sortOrder), -1) + 1;
+
+  const uploaded: Awaited<ReturnType<typeof uploadListingImage>>[] = [];
+  try {
+    for (const file of files) {
+      uploaded.push(await uploadListingImage(file, user.id));
+    }
+
+    await db.transaction(async (tx) => {
+      await tx.insert(propertyImages).values(
+        uploaded.map((img, i) => ({
+          propertyId: property.id,
+          imageUrl: img.imageUrl,
+          storageKey: img.storageKey,
+          isPrimary: existing.length === 0 && i === 0,
+          sortOrder: nextOrder + i,
+        }))
+      );
+
+      // New photos have not been seen by an admin yet
+      if (property.verificationStatus !== "pending") {
+        await tx
+          .update(properties)
+          .set(SEND_BACK_FOR_REVIEW)
+          .where(eq(properties.id, property.id));
+      }
+    });
+  } catch (err) {
+    await deleteListingImages(uploaded.map((img) => img.storageKey));
+    throw err;
+  }
+
+  return { id: property.id, verificationStatus: "pending" as const };
+}
+
+export async function removeListingImage(
+  clerkId: string,
+  listingId: string,
+  imageId: string
+) {
+  const { property } = await getOwnedListing(clerkId, listingId);
+  assertUuid(imageId);
+
+  const images = await db
+    .select()
+    .from(propertyImages)
+    .where(eq(propertyImages.propertyId, property.id))
+    .orderBy(asc(propertyImages.sortOrder));
+
+  const target = images.find((i) => i.id === imageId);
+  if (!target) throw httpError(404, "Photo not found");
+  if (images.length === 1) {
+    throw httpError(400, "A listing needs at least one photo");
+  }
+
+  await db.transaction(async (tx) => {
+    await tx.delete(propertyImages).where(eq(propertyImages.id, target.id));
+
+    // If the cover was removed, the next photo becomes the cover
+    if (target.isPrimary) {
+      const next = images.find((i) => i.id !== target.id);
+      if (next) {
+        await tx
+          .update(propertyImages)
+          .set({ isPrimary: true })
+          .where(eq(propertyImages.id, next.id));
+      }
+    }
+  });
+
+  try {
+    await deleteListingImages([target.storageKey]);
+  } catch (err) {
+    console.error(`Photo cleanup failed for image ${target.id}`, err);
+  }
+
+  return { id: target.id };
+}
+
+export async function setCoverImage(
+  clerkId: string,
+  listingId: string,
+  imageId: string
+) {
+  const { property } = await getOwnedListing(clerkId, listingId);
+  assertUuid(imageId);
+
+  const images = await db
+    .select({ id: propertyImages.id })
+    .from(propertyImages)
+    .where(eq(propertyImages.propertyId, property.id))
+    .orderBy(asc(propertyImages.sortOrder));
+
+  const target = images.find((i) => i.id === imageId);
+  if (!target) throw httpError(404, "Photo not found");
+
+  // The cover moves to the front, the rest keep their order
+  const ordered = [target, ...images.filter((i) => i.id !== imageId)];
+
+  await db.transaction(async (tx) => {
+    for (const [index, image] of ordered.entries()) {
+      await tx
+        .update(propertyImages)
+        .set({ sortOrder: index, isPrimary: index === 0 })
+        .where(eq(propertyImages.id, image.id));
+    }
+  });
+
+  return { id: target.id };
 }

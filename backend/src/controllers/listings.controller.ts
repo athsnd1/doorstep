@@ -1,6 +1,15 @@
 import type { Request, Response } from "express";
 import { getAuth } from "@clerk/express";
-import { createListing, listMyListings } from "../services/listings.service.js";
+import {
+  addListingImages,
+  createListing,
+  deleteListing,
+  getListing,
+  listMyListings,
+  removeListingImage,
+  setCoverImage,
+  updateListing,
+} from "../services/listings.service.js";
 import {
   listPendingListings,
   reviewListing,
@@ -64,6 +73,94 @@ export async function getMyListings(req: Request, res: Response) {
 
   try {
     return res.json(await listMyListings(userId));
+  } catch (err) {
+    return handleError(res, err);
+  }
+}
+
+export async function getListingHandler(req: Request, res: Response) {
+  const { userId } = getAuth(req);
+  if (!userId) return res.status(401).json({ message: "Unauthorized" });
+
+  try {
+    return res.json(await getListing(userId, req.params.listingId as string));
+  } catch (err) {
+    return handleError(res, err);
+  }
+}
+
+export async function updateListingHandler(req: Request, res: Response) {
+  const { userId } = getAuth(req);
+  if (!userId) return res.status(401).json({ message: "Unauthorized" });
+
+  try {
+    return res.json(
+      await updateListing(userId, req.params.listingId as string, req.body ?? {})
+    );
+  } catch (err) {
+    return handleError(res, err);
+  }
+}
+
+export async function deleteListingHandler(req: Request, res: Response) {
+  const { userId } = getAuth(req);
+  if (!userId) return res.status(401).json({ message: "Unauthorized" });
+
+  try {
+    return res.json(
+      await deleteListing(userId, req.params.listingId as string)
+    );
+  } catch (err) {
+    return handleError(res, err);
+  }
+}
+
+export async function addListingImagesHandler(req: Request, res: Response) {
+  const { userId } = getAuth(req);
+  if (!userId) return res.status(401).json({ message: "Unauthorized" });
+
+  try {
+    return res.status(201).json(
+      await addListingImages(
+        userId,
+        req.params.listingId as string,
+        (req.files as Express.Multer.File[]) ?? []
+      )
+    );
+  } catch (err) {
+    return handleError(res, err);
+  }
+}
+
+export async function removeListingImageHandler(req: Request, res: Response) {
+  const { userId } = getAuth(req);
+  if (!userId) return res.status(401).json({ message: "Unauthorized" });
+
+  try {
+    return res.json(
+      await removeListingImage(
+        userId,
+        req.params.listingId as string,
+        req.params.imageId as string
+      )
+    );
+  } catch (err) {
+    return handleError(res, err);
+  }
+}
+
+export async function setCoverImageHandler(req: Request, res: Response) {
+  const { userId } = getAuth(req);
+  if (!userId) return res.status(401).json({ message: "Unauthorized" });
+
+  try {
+    return res.json(
+      await setCoverImage(
+        userId,
+        req.params.listingId as string,
+        req.params.imageId as string
+      )
+    );
   } catch (err) {
     return handleError(res, err);
   }

@@ -93,4 +93,27 @@ export type MyListing = {
   reviewedAt: string | null;
   createdAt: string;
   coverImageUrl: string | null;
+  availability: Availability;
+};
+
+export type Availability = "available" | "rented" | "sold" | "unavailable";
+
+export type ListingChanges = Partial<{
+  title: string;
+  description: string | null;
+  type: PropertyType;
+  price: string | number;
+  bedrooms: number | null;
+  bathrooms: number | null;
+  address: string;
+  city: string;
+  neighbourhood: string;
+  contactPhone: string;
+  amenities: Amenity[];
+  availability: Availability;
+}>;
+
+export type UpdateListingInput = {
+  listingId: string;
+  changes: ListingChanges;
 };
