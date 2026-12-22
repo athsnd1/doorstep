@@ -117,3 +117,35 @@ export type UpdateListingInput = {
   listingId: string;
   changes: ListingChanges;
 };
+
+export type ListingDetail = {
+  id: string;
+  title: string;
+  description: string | null;
+  type: PropertyType;
+  purpose: "rent" | "sale";
+  price: string; // a string from the database, e.g. "350000.00"
+  bedrooms: number | null;
+  bathrooms: number | null;
+  address: string;
+  city: string;
+  neighbourhood: string | null;
+  contactPhone: string;
+  amenities: string[];
+  availability: Availability;
+  verificationStatus: ApprovalStatus;
+  rejectionReason: string | null; // only filled in for the owner
+  createdAt: string;
+  isOwner: boolean;
+  owner: {
+    firstName: string | null;
+    lastName: string | null;
+    role: UserRole | null;
+  };
+  images: {
+    id: string;
+    imageUrl: string;
+    isPrimary: boolean;
+    sortOrder: number;
+  }[];
+};

@@ -4,7 +4,7 @@ import { useUser } from "@clerk/react";
 import { useDeleteListing, useMyListings } from "../hooks/useListings";
 import ListingManageCard from "../components/listings/ListingManageCard";
 import ConfirmDialog from "../components/ConfirmDialog";
-import type { MyListing } from "../types/listing";
+import type { MyListing } from "../types/listings";
 
 const primaryButton =
   "cursor-pointer rounded-xl border-2 border-ink bg-red px-4 py-2 font-medium text-white shadow-pop transition-all hover:scale-95 hover:shadow-none";
@@ -75,6 +75,7 @@ export default function MyListingsPage() {
             <ListingManageCard
               key={listing.id}
               listing={listing}
+              to={`/dashboard/${role}/listings/${listing.id}`}
               onDelete={setToDelete}
             />
           ))}

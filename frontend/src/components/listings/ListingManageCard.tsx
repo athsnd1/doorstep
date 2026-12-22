@@ -4,13 +4,15 @@ import { AVAILABILITY_LABELS, PROPERTY_TYPE_LABELS } from "../../config/listing"
 import { formatNaira } from "../../lib/format";
 import type { Availability, MyListing } from "../../types/listings";
 import ListingStatusBadge from "./ListingStatusBadge";
+import { Link } from "react-router";
 
 type Props = {
   listing: MyListing;
+  to: string;
   onDelete: (listing: MyListing) => void;
 };
 
-export default function ListingManageCard({ listing, onDelete }: Props) {
+export default function ListingManageCard({ listing, to, onDelete }: Props) {
   const { mutate, isPending } = useUpdateListing();
 
   const location = [listing.neighbourhood, listing.city]
@@ -23,7 +25,7 @@ export default function ListingManageCard({ listing, onDelete }: Props) {
 
   return (
     <div className="overflow-hidden rounded-2xl border border-ink/15 bg-white transition-all hover:-translate-y-0.5 hover:border-ink/30">
-      <div className="relative">
+      <Link to={to} className="relative block cursor-pointer">
         {listing.coverImageUrl ? (
           <img
             src={listing.coverImageUrl}
@@ -36,19 +38,21 @@ export default function ListingManageCard({ listing, onDelete }: Props) {
         <div className="absolute left-3 top-3">
           <ListingStatusBadge status={listing.verificationStatus} />
         </div>
-      </div>
+      </Link>
 
       <div className="p-4">
-        <p className="truncate font-grotesk font-semibold text-ink">
-          {listing.title}
-        </p>
-        <p className="truncate text-sm text-ink/70">
-          {PROPERTY_TYPE_LABELS[listing.type]}
-          {location ? ` · ${location}` : ""}
-        </p>
-        <p className="mt-1 font-medium text-red">
-          {formatNaira(listing.price)}/year
-        </p>
+        <Link to={to} className="block cursor-pointer">
+          <p className="truncate font-grotesk font-semibold text-ink">
+            {listing.title}
+          </p>
+          <p className="truncate text-sm text-ink/70">
+            {PROPERTY_TYPE_LABELS[listing.type]}
+            {location ? ` · ${location}` : ""}
+          </p>
+          <p className="mt-1 font-medium text-red">
+            {formatNaira(listing.price)}/year
+          </p>
+        </Link>
 
         <div className="mt-4 flex items-center justify-between gap-3">
           <select

@@ -12,7 +12,7 @@ import {
   VerificationPage,
   VerifyIdentityPage, ApprovalsPage,
   CreatePropertyPage, ListingsApplicationsPage,
-  MyListingsPage
+  MyListingsPage, ViewPropertyPage
 } from './LazyRoutes';
 import ChooseRolePage from '@/pages/ChooseRolePage';
 
@@ -41,6 +41,7 @@ export default function AppRoutes() {
             <Route index element={<StudentHome />} />
             <Route path="notifications" element={<NotifsPage />} />
             <Route path="listings" element={<StudentListingsPage />} />
+            <Route path="listings/:listingId" element={<ViewPropertyPage />} />
             {/* real student pages go here, above the catch-all */}
             <Route path="*" element={<NotFoundPage />} />
           </Route>
@@ -54,6 +55,7 @@ export default function AppRoutes() {
             <Route path="applications" element={<ListingsApplicationsPage />} />
             <Route path="create-listing" element={<CreatePropertyPage />} />
             <Route path="listings" element={<MyListingsPage />} />
+            <Route path="listings/:listingId" element={<ViewPropertyPage />} />
             {/* real agent pages go here, above the catch-all */}
             <Route path="*" element={<NotFoundPage />} />
           </Route>
@@ -67,6 +69,8 @@ export default function AppRoutes() {
             <Route path="create-listing" element={<CreatePropertyPage />} />
             <Route path="applications" element={<ListingsApplicationsPage />} />
             <Route path="listings" element={<MyListingsPage />} />
+            <Route path="listings/:listingId" element={<ViewPropertyPage />} />
+            <Route path="std" element={<StudentListingsPage />} />
             {/* real landlord pages go here, above the catch-all */}
             <Route path="*" element={<NotFoundPage />} />
           </Route>
@@ -78,6 +82,7 @@ export default function AppRoutes() {
             <Route path="notifications" element={<NotifsPage />} />
             <Route path="verification" element={<VerificationPage />} />
             <Route path="approvals" element={<ApprovalsPage />} />
+            
             {/* real admin pages go here, above the catch-all */}
             <Route path="*" element={<NotFoundPage />} />
           </Route>

@@ -7,8 +7,10 @@ import type {
   CreateListingResponse,
   PendingListing,
   ReviewListingInput,
-  MyListing, ApprovalStatus, UpdateListingInput
+  MyListing, ApprovalStatus, UpdateListingInput,
+  ListingDetail
 } from "../types/listings";
+import { isAxiosError } from "axios";
 
 export function useCreateListing() {
   const queryClient = useQueryClient();
@@ -169,5 +171,21 @@ export function useDeleteListing() {
     onSettled: () => {
       queryClient.invalidateQueries({ queryKey: ["listings"] });
     },
+  });
+}
+
+export function useListing(listingId: string | undefined) {
+  return useQuery({
+    queryKey: ["listings", "detail", listingId],
+    queryFn: async () => {
+      const { data } = await api.get<ListingDetail>(
+        `/api/listings/${listingId}`
+      );
+      return data;
+    },
+    enabled: Boolean(listingId),
+    // A missing listing will not appear on a retry, so do not wait for one
+    retry: (count, error) =>
+      !(isAxiosError(error) && error.response?.status === 404) && count < 2,
   });
 }

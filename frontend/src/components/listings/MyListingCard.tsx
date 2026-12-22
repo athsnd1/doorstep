@@ -2,14 +2,18 @@ import type { MyListing } from "../../types/listings";
 import { PROPERTY_TYPE_LABELS } from "../../config/listing";
 import { formatDate, formatNaira } from "../../lib/format";
 import ListingStatusBadge from "./ListingStatusBadge";
+import { Link } from "react-router";
 
-export default function MyListingCard({ listing }: { listing: MyListing }) {
+export default function MyListingCard({ listing, to }: { listing: MyListing; to: string }) {
   const location = [listing.neighbourhood, listing.city]
     .filter(Boolean)
     .join(", ");
 
   return (
-    <div className="rounded-2xl border border-ink/15 bg-white p-3 transition-all hover:-translate-y-0.5 hover:border-ink/30">
+    <Link
+      to={to}
+      className="block cursor-pointer rounded-2xl border border-ink/15 bg-white p-3 transition-all hover:-translate-y-0.5 hover:border-ink/30"
+    >
       <div className="flex gap-3">
         {listing.coverImageUrl ? (
           <img
@@ -51,6 +55,6 @@ export default function MyListingCard({ listing }: { listing: MyListing }) {
           <p className="mt-1">{listing.rejectionReason}</p>
         </div>
       )}
-    </div>
+    </Link>
   );
 }

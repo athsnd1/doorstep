@@ -109,7 +109,11 @@ export default function ListingsApplicationsPage() {
           ) : (
             <div className="space-y-3">
               {visible.map((listing) => (
-                <MyListingCard key={listing.id} listing={listing} />
+                <MyListingCard
+                  key={listing.id}
+                  listing={listing}
+                  to={`/dashboard/${role}/listings/${listing.id}`}
+                />
               ))}
             </div>
           )}
