@@ -11,7 +11,7 @@ import {
   NotifsPage, StudentListingsPage,
   VerificationPage,
   VerifyIdentityPage,
-  CreatePropertyPage, ListingsApplicationsPage
+  CreatePropertyPage, ListingsApplicationsPage, SupportPage
 } from './LazyRoutes';
 import ChooseRolePage from '@/pages/ChooseRolePage';
 
@@ -40,6 +40,7 @@ export default function AppRoutes() {
             <Route index element={<StudentHome />} />
             <Route path="notifications" element={<NotifsPage />} />
             <Route path="listings" element={<StudentListingsPage />} />
+            <Route path="help" element={<SupportPage />} />
             {/* real student pages go here, above the catch-all */}
             <Route path="*" element={<NotFoundPage />} />
           </Route>
@@ -52,6 +53,7 @@ export default function AppRoutes() {
             <Route path="verify-identity" element={<VerifyIdentityPage />} />
             <Route path="applications" element={<ListingsApplicationsPage />} />
             <Route path="create-listing" element={<CreatePropertyPage />} />
+            <Route path="help" element={<SupportPage />} />
             {/* real agent pages go here, above the catch-all */}
             <Route path="*" element={<NotFoundPage />} />
           </Route>
@@ -64,6 +66,7 @@ export default function AppRoutes() {
             <Route path="verify-identity" element={<VerifyIdentityPage />} />
             <Route path="create-listing" element={<CreatePropertyPage />} />
             <Route path="applications" element={<ListingsApplicationsPage />} />
+            <Route path="help" element={<SupportPage />} />
             {/* real landlord pages go here, above the catch-all */}
             <Route path="*" element={<NotFoundPage />} />
           </Route>

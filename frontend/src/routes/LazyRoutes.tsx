@@ -22,3 +22,4 @@ export const ListingsApplicationsPage = lazy(() => import("../pages/ListingsAppl
 
 export const CreatePropertyPage = lazy(() => import("../pages/CreatePropertyPage"));
 export const StudentListingsPage = lazy(() => import("../pages/student_pages/StudentListingsPage"));
+export const SupportPage = lazy(() => import("../pages/SupportPage"));
