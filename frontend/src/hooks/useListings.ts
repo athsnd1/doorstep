@@ -1,4 +1,4 @@
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient, keepPreviousData } from "@tanstack/react-query";
 import toast from "react-hot-toast";
 import api from "../config/api";
 import { getErrorMessage } from "../lib/errors";
@@ -8,9 +8,10 @@ import type {
   PendingListing,
   ReviewListingInput,
   MyListing, ApprovalStatus, UpdateListingInput,
-  ListingDetail
+  ListingDetail, BrowseFilters, BrowseResponse
 } from "../types/listings";
 import { isAxiosError } from "axios";
+import { BROWSE_PAGE_SIZE } from "../config/listing";
 
 export function useCreateListing() {
   const queryClient = useQueryClient();
@@ -187,5 +188,29 @@ export function useListing(listingId: string | undefined) {
     // A missing listing will not appear on a retry, so do not wait for one
     retry: (count, error) =>
       !(isAxiosError(error) && error.response?.status === 404) && count < 2,
+  });
+}
+
+export function useBrowseListings(filters: BrowseFilters) {
+  return useQuery({
+    queryKey: ["listings", "browse", filters],
+    queryFn: async () => {
+      const { data } = await api.get<BrowseResponse>("/api/listings", {
+        params: {
+          q: filters.q.trim() || undefined,
+          type: filters.type || undefined,
+          minPrice: filters.minPrice || undefined,
+          maxPrice: filters.maxPrice || undefined,
+          amenities: filters.amenities.length
+            ? filters.amenities.join(",")
+            : undefined,
+          page: filters.page,
+          pageSize: BROWSE_PAGE_SIZE,
+        },
+      });
+      return data;
+    },
+    // Keep showing the current results while the next page or filter loads
+    placeholderData: keepPreviousData,
   });
 }

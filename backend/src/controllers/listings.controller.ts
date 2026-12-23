@@ -8,7 +8,7 @@ import {
   listMyListings,
   removeListingImage,
   setCoverImage,
-  updateListing,
+  updateListing, browseListings
 } from "../services/listings.service.js";
 import {
   listPendingListings,
@@ -161,6 +161,17 @@ export async function setCoverImageHandler(req: Request, res: Response) {
         req.params.imageId as string
       )
     );
+  } catch (err) {
+    return handleError(res, err);
+  }
+}
+
+export async function browseListingsHandler(req: Request, res: Response) {
+  const { userId } = getAuth(req);
+  if (!userId) return res.status(401).json({ message: "Unauthorized" });
+
+  try {
+    return res.json(await browseListings(req.query));
   } catch (err) {
     return handleError(res, err);
   }

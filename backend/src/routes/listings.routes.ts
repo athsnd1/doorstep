@@ -10,7 +10,7 @@ import {
   reviewListingHandler,
   getMyListings, getListingHandler, updateListingHandler,
   deleteListingHandler, addListingImagesHandler, removeListingImageHandler,
-  setCoverImageHandler
+  setCoverImageHandler, browseListingsHandler
 } from "../controllers/listings.controller.js";
 
 const router = Router();
@@ -23,6 +23,7 @@ const handleUpload = (req: any, res: any, next: any) =>
   });
 
 router.post("/", handleUpload, createListingHandler);
+router.get("/", browseListingsHandler);
 router.get("/mine", getMyListings);
 // Admins only
 router.get("/admin/pending", requireAdmin, getPendingListings);

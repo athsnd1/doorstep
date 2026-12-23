@@ -22,3 +22,5 @@ export const AVAILABILITY_LABELS: Record<Availability, string> = {
   sold: "Sold",
   unavailable: "Unavailable",
 };
+
+export const BROWSE_PAGE_SIZE = 12;

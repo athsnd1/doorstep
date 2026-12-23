@@ -149,3 +149,30 @@ export type ListingDetail = {
     sortOrder: number;
   }[];
 };
+
+export type BrowseListing = {
+  id: string;
+  title: string;
+  type: PropertyType;
+  price: string;
+  neighbourhood: string | null;
+  city: string;
+  verificationStatus: ApprovalStatus;
+  coverImageUrl: string | null;
+};
+
+export type BrowseResponse = {
+  items: BrowseListing[];
+  total: number;
+  page: number;
+  pageSize: number;
+};
+
+export type BrowseFilters = {
+  q: string;
+  type: PropertyType | "";
+  minPrice: string;
+  maxPrice: string;
+  amenities: Amenity[];
+  page: number;
+};

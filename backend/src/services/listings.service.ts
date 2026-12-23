@@ -1,4 +1,17 @@
-import { and, asc, desc, eq, inArray } from "drizzle-orm";
+import {
+  and,
+  arrayContains,
+  asc,
+  count,
+  desc,
+  eq,
+  gte,
+  ilike,
+  inArray,
+  lte,
+  or,
+  sql,
+} from "drizzle-orm";
 import { assertUuid } from "./admin-verification.service.js";
 import { db } from "../db/index.js";
 import {
@@ -579,4 +592,124 @@ export async function setCoverImage(
   });
 
   return { id: target.id };
+}
+
+const PAGE_SIZE_DEFAULT = 12;
+const PAGE_SIZE_MAX = 24;
+
+// Stops a search for "100%" from acting as a wildcard
+const escapeLike = (value: string) => value.replace(/[\\%_]/g, "\\$&");
+
+function priceFilter(value: unknown, label: string) {
+  const text = str(value);
+  if (!text) return null;
+  const n = Number(text);
+  if (!Number.isFinite(n) || n < 0 || n > MAX_PRICE) {
+    throw httpError(400, `${label} is not a valid amount`);
+  }
+  return n.toFixed(2);
+}
+
+export async function browseListings(query: Record<string, any>) {
+  const conditions = [
+    // Rejected listings are never shown, and rented ones leave the feed
+    inArray(properties.verificationStatus, ["pending", "approved"]),
+    eq(properties.availability, "available"),
+  ];
+
+  const q = str(query.q).slice(0, 100);
+  if (q) {
+    const pattern = `%${escapeLike(q)}%`;
+    conditions.push(
+      or(
+        ilike(properties.title, pattern),
+        ilike(properties.neighbourhood, pattern),
+        ilike(properties.city, pattern),
+        ilike(properties.address, pattern),
+        ilike(properties.description, pattern)
+      )!
+    );
+  }
+
+  const type = str(query.type);
+  if (type) {
+    if (!(propertyTypeEnum.enumValues as readonly string[]).includes(type)) {
+      throw httpError(400, "Invalid property type");
+    }
+    conditions.push(eq(properties.type, type as PropertyType));
+  }
+
+  const minPrice = priceFilter(query.minPrice, "Minimum price");
+  const maxPrice = priceFilter(query.maxPrice, "Maximum price");
+  if (minPrice) conditions.push(gte(properties.price, minPrice));
+  if (maxPrice) conditions.push(lte(properties.price, maxPrice));
+
+  // Comma separated, and a listing must have all of them
+  const amenities = str(query.amenities)
+    .split(",")
+    .map((a) => a.trim())
+    .filter(Boolean);
+  if (amenities.length > 0) {
+    if (!amenities.every((a) => AMENITIES.includes(a))) {
+      throw httpError(400, "Invalid amenity selected");
+    }
+    conditions.push(arrayContains(properties.amenities, amenities));
+  }
+
+  const pageSize = Math.min(
+    Math.max(parseInt(str(query.pageSize), 10) || PAGE_SIZE_DEFAULT, 1),
+    PAGE_SIZE_MAX
+  );
+  const page = Math.max(parseInt(str(query.page), 10) || 1, 1);
+
+  const where = and(...conditions);
+
+  const [{ value: total }] = await db
+    .select({ value: count() })
+    .from(properties)
+    .where(where);
+
+  const rows = await db
+    .select({
+      id: properties.id,
+      title: properties.title,
+      type: properties.type,
+      price: properties.price,
+      neighbourhood: properties.neighbourhood,
+      city: properties.city,
+      verificationStatus: properties.verificationStatus,
+    })
+    .from(properties)
+    .where(where)
+    .orderBy(
+      sql`CASE WHEN ${properties.verificationStatus} = 'approved' THEN 0 ELSE 1 END`,
+      desc(properties.createdAt)
+    )
+    .limit(pageSize)
+    .offset((page - 1) * pageSize);
+
+  if (rows.length === 0) return { items: [], total, page, pageSize };
+
+  const covers = await db
+    .select({
+      propertyId: propertyImages.propertyId,
+      imageUrl: propertyImages.imageUrl,
+    })
+    .from(propertyImages)
+    .where(
+      and(
+        inArray(
+          propertyImages.propertyId,
+          rows.map((r) => r.id)
+        ),
+        eq(propertyImages.isPrimary, true)
+      )
+    );
+
+  const items = rows.map((row) => ({
+    ...row,
+    coverImageUrl: covers.find((c) => c.propertyId === row.id)?.imageUrl ?? null,
+  }));
+
+  return { items, total, page, pageSize };
 }

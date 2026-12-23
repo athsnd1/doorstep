@@ -1,112 +1,215 @@
-import { useState } from 'react'
-import ListingCard from '../../components/ListingCard'
-import { listings } from '../../data/listings'
-import HouseDetails from '../../components/HouseDetails'
-import { useSearchParams } from 'react-router'
+import { useState } from "react";
+import { Search, SlidersHorizontal } from "lucide-react";
+import { useBrowseListings } from "../../hooks/useListings";
+import { useDebouncedValue } from "../../hooks/useDebouncedValue";
+import ListingCard from "../../components/ListingCard";
+import FilterPanel from "../../components/listings/FilterPanel";
+import Pagination from "../../components/Pagination";
+import { BROWSE_PAGE_SIZE, PROPERTY_TYPE_LABELS } from "../../config/listing";
+import type { Amenity, PropertyType } from "../../types/listings";
 
+const TYPE_CHIPS: { value: PropertyType | ""; label: string }[] = [
+  { value: "", label: "All" },
+  ...(Object.entries(PROPERTY_TYPE_LABELS) as [PropertyType, string][]).map(
+    ([value, label]) => ({ value, label })
+  ),
+];
 
+const primaryButton =
+  "cursor-pointer rounded-xl border-2 border-ink bg-red px-4 py-2 font-medium text-white shadow-pop transition-all hover:scale-95 hover:shadow-none";
 
 export default function StudentListingsPage() {
-  const [search, setSearch] = useState('')
-  const categories = ['All', '1 Bedroom', '2 Bedroom', '3+ Bedroom']
-  const [selected, setSelected] = useState('All')
-  const [searchParams, setSearchParams] = useSearchParams()
-  const openId = Number(searchParams.get('house'))
-  const openHouse = listings.find((listing) => listing.id === openId) ?? null
+  const [search, setSearch] = useState("");
+  const [type, setType] = useState<PropertyType | "">("");
+  const [minPrice, setMinPrice] = useState("");
+  const [maxPrice, setMaxPrice] = useState("");
+  const [amenities, setAmenities] = useState<Amenity[]>([]);
+  const [page, setPage] = useState(1);
+  const [showFilters, setShowFilters] = useState(false);
 
-      const [savedIds, setSavedIds] = useState<number[]>([])
-      const [showSaved, setShowSaved] = useState(false)
+  const debouncedSearch = useDebouncedValue(search);
+  const debouncedMin = useDebouncedValue(minPrice);
+  const debouncedMax = useDebouncedValue(maxPrice);
 
-      const toggleSave = (id: number) =>
-    setSavedIds(savedIds.includes(id) ? savedIds.filter((x) => x !== id) : [...savedIds, id])
-      const clearFilters = () => {
-        setSelected('All')
-        setSearch('')
-        setShowSaved(false)
-      }
-  const shown = listings.filter((listing) => {
-    const inCategory = selected === 'All' || listing.category === selected
-    const text = `${listing.title} ${listing.location}`.toLowerCase()
-    return inCategory && text.includes(search.trim().toLowerCase()) && (!showSaved || savedIds.includes(listing.id))
-  })
+  const { data, isLoading, isError, isFetching, refetch } = useBrowseListings({
+    q: debouncedSearch,
+    type,
+    minPrice: debouncedMin,
+    maxPrice: debouncedMax,
+    amenities,
+    page,
+  });
+
+  // Any filter change starts again from the first page
+  const changeSearch = (value: string) => {
+    setSearch(value);
+    setPage(1);
+  };
+  const changeType = (value: PropertyType | "") => {
+    setType(value);
+    setPage(1);
+  };
+  const changeMin = (value: string) => {
+    setMinPrice(value);
+    setPage(1);
+  };
+  const changeMax = (value: string) => {
+    setMaxPrice(value);
+    setPage(1);
+  };
+  const toggleAmenity = (amenity: Amenity) => {
+    setAmenities((prev) =>
+      prev.includes(amenity)
+        ? prev.filter((a) => a !== amenity)
+        : [...prev, amenity]
+    );
+    setPage(1);
+  };
+  const clearFilters = () => {
+    setSearch("");
+    setType("");
+    setMinPrice("");
+    setMaxPrice("");
+    setAmenities([]);
+    setPage(1);
+  };
+
+  const hasFilters = Boolean(
+    search || type || minPrice || maxPrice || amenities.length
+  );
+
+  const items = data?.items ?? [];
+  const total = data?.total ?? 0;
+  const pageSize = data?.pageSize ?? BROWSE_PAGE_SIZE;
+  const totalPages = Math.ceil(total / pageSize);
+  const from = total === 0 ? 0 : (page - 1) * pageSize + 1;
+  const to = Math.min(page * pageSize, total);
+
   return (
-    <section className="min-h-screen bg-[#faf2e8] p-6">
-      <input
-        type="text"
-        value={search}
-        onChange={(e) => setSearch(e.target.value)}
-        placeholder="Search for properties (e.g. hostel, 2 bedroom...)"
-       className="mb-6 w-full max-w-2xl rounded-lg border-2 border-black bg-white px-4 py-3 shadow-[3px_3px_0_#000]"
-      />
-      <div className="flex flex-wrap items-start justify-between gap-4">
-        <div>
-          <h1 className="text-3xl font-bold md:text-5xl">Listings</h1>
-          <p className="mt-1 text-lg">Find your perfect home at the University of Uyo</p>
-        </div>
-        <button
-          onClick={() => setShowSaved(!showSaved)}
-          className="flex items-center gap-2 rounded-lg border-2 border-black bg-white px-4 py-2 font-bold shadow-[3px_3px_0_#000] transition hover:-translate-y-0.5"
-        >
-          <svg
-            viewBox="0 0 24 24"
-            className="h-5 w-5"
-            fill={showSaved ? 'currentColor' : 'none'}
-            stroke="currentColor"
-            strokeWidth="2"
-            strokeLinejoin="round"
-            aria-hidden="true"
-          >
-            <path d="M6 3h12a1 1 0 0 1 1 1v17l-7-4-7 4V4a1 1 0 0 1 1-1z" />
-          </svg>
-          {showSaved ? 'Show all listings' : 'Saved Listings'}
-        </button>
+    <div className="mx-auto max-w-6xl p-4 font-grotesk md:p-6">
+      <div className="relative">
+        <Search
+          size={18}
+          className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-ink/50"
+        />
+        <input
+          type="text"
+          value={search}
+          onChange={(e) => changeSearch(e.target.value)}
+          placeholder="Search by name or area, e.g. hostel, Mbak Town"
+          className="w-full rounded-xl border border-ink/20 bg-white py-3 pl-10 pr-3 text-sm text-ink outline-none focus:border-red"
+        />
       </div>
-{/*
-      <button onClick={() => setShowSaved(!showSaved)} className="mt-3 rounded-lg border-2 border-black bg-white px-4 py-2 font-bold shadow-[3px_3px_0_#000] transition hover:-translate-y-0.5">
-        {showSaved ? 'Show all listings' : 'Saved Listings'}
-      </button>*/}
 
-      <div className="mt-4 flex flex-wrap gap-3">
-        {categories.map((category) => (
+      <header className="mt-6">
+        <h1 className="text-2xl font-bold text-ink md:text-3xl">Listings</h1>
+        <p className="mt-1 text-sm text-ink/70">
+          Find your perfect home at the University of Uyo
+        </p>
+      </header>
+
+      <div className="mt-4 flex gap-2 overflow-x-auto pb-1">
+        {TYPE_CHIPS.map(({ value, label }) => (
           <button
-            key={category}
-            onClick={() => setSelected(category)}
-            className={`rounded-lg border-2 border-black px-5 py-2 font-medium transition ${
-              selected === category
-                ? 'bg-red-600 text-white shadow-[3px_3px_0_#000]'
-                : 'bg-white hover:bg-red-50'
+            key={label}
+            type="button"
+            onClick={() => changeType(value)}
+            className={`shrink-0 cursor-pointer rounded-full border px-4 py-1.5 text-sm font-medium transition-all hover:scale-95 ${
+              type === value
+                ? "border-red bg-red text-white"
+                : "border-ink/15 bg-white text-ink"
             }`}
           >
-            {category}
+            {label}
           </button>
         ))}
       </div>
-      {openHouse && <HouseDetails house={openHouse} onClose={() => setSearchParams({})} />}
 
-      {shown.length === 0 && (
-        <div className="mt-6">
-          <p className="font-bold">No houses match your search.</p>
+      <div className="mt-5 lg:grid lg:grid-cols-[260px_1fr] lg:items-start lg:gap-6">
+        <div>
           <button
-            onClick={clearFilters}
-            className="mt-3 rounded-lg border-2 border-black bg-red-600 px-5 py-2 font-bold text-white shadow-[3px_3px_0_#000]"
+            type="button"
+            onClick={() => setShowFilters((v) => !v)}
+            className="mb-3 flex cursor-pointer items-center gap-2 rounded-xl border-2 border-ink bg-white px-4 py-2 text-sm font-medium text-ink shadow-pop transition-all hover:scale-95 hover:shadow-none lg:hidden"
           >
-            Clear filters
+            <SlidersHorizontal size={16} />
+            {showFilters ? "Hide filters" : "Filters"}
           </button>
-        </div>
-      )}
 
-      <div className="mt-6 grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
-        {shown.map((listing) => (
-          <ListingCard
-            key={listing.id}
-            listing={listing}
-            onClick={() => setSearchParams({ house: String(listing.id) })}
-            saved={savedIds.includes(listing.id)} onToggleSave={() => toggleSave(listing.id)} />
-        ))}
+          <div className={showFilters ? "mb-4 block" : "hidden lg:block"}>
+            <FilterPanel
+              minPrice={minPrice}
+              maxPrice={maxPrice}
+              amenities={amenities}
+              onMinPrice={changeMin}
+              onMaxPrice={changeMax}
+              onToggleAmenity={toggleAmenity}
+              onReset={clearFilters}
+            />
+          </div>
+        </div>
+
+        <div>
+          {isLoading ? (
+            <p className="text-sm text-ink/70">Loading listings...</p>
+          ) : isError ? (
+            <div>
+              <p className="text-ink">Could not load listings.</p>
+              <button
+                type="button"
+                onClick={() => refetch()}
+                className={`mt-3 ${primaryButton}`}
+              >
+                Try again
+              </button>
+            </div>
+          ) : items.length === 0 ? (
+            <div className="rounded-2xl bg-blush p-8 text-center text-ink">
+              <p>
+                {hasFilters
+                  ? "No listings match your search."
+                  : "There are no listings yet. Check back soon."}
+              </p>
+              {hasFilters && (
+                <button
+                  type="button"
+                  onClick={clearFilters}
+                  className={`mt-4 ${primaryButton}`}
+                >
+                  Clear filters
+                </button>
+              )}
+            </div>
+          ) : (
+            <>
+              <div
+                className={`grid gap-4 transition-opacity sm:grid-cols-2 xl:grid-cols-3 ${
+                  isFetching ? "opacity-60" : ""
+                }`}
+              >
+                {items.map((listing) => (
+                  <ListingCard
+                    key={listing.id}
+                    listing={listing}
+                    to={`/dashboard/student/listings/${listing.id}`}
+                  />
+                ))}
+              </div>
+
+              <div className="mt-6 flex flex-wrap items-center justify-between gap-3">
+                <p className="text-sm text-ink/70">
+                  Showing {from}-{to} of {total} listings
+                </p>
+                <Pagination
+                  page={page}
+                  totalPages={totalPages}
+                  onChange={setPage}
+                />
+              </div>
+            </>
+          )}
+        </div>
       </div>
-      <p className="mt-6">
-        Showing {shown.length} of {listings.length} listings
-      </p>
-    </section>
-  )
+    </div>
+  );
 }

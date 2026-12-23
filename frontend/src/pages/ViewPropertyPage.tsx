@@ -7,6 +7,7 @@ import {
   Bath,
   BedDouble,
   MapPin,
+  MessageCircle,
   Phone,
 } from "lucide-react";
 import { useListing } from "../hooks/useListings";
@@ -88,6 +89,10 @@ export default function ViewPropertyPage() {
     [owner.firstName, owner.lastName].filter(Boolean).join(" ") ||
     "Doorstep user";
   const hasRooms = listing.bedrooms !== null || listing.bathrooms !== null;
+  // wa.me wants the number with digits only, no + sign
+  const whatsappUrl = `https://wa.me/${listing.contactPhone.replace(/\D/g, "")}?text=${encodeURIComponent(
+    `Hi, I am interested in "${listing.title}" on Doorstep.`
+  )}`;
 
   return (
     <div className="mx-auto max-w-5xl p-4 md:p-6">
@@ -201,14 +206,27 @@ export default function ViewPropertyPage() {
           )}
 
           <div className={sectionClass}>
-            <a
-              href={`tel:${listing.contactPhone}`}
-              className="flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl border-2 border-ink bg-red px-4 py-3 font-medium text-white shadow-pop transition-all hover:scale-95 hover:shadow-none"
-            >
-              <Phone size={18} />
-              Call {listing.contactPhone}
-            </a>
-            <p className="mt-3 text-xs text-ink/50">
+            <p className="mb-3 text-xs text-ink/50">Contact the owner</p>
+            <div className="grid grid-cols-2 gap-3">
+              <a
+                href={`tel:${listing.contactPhone}`}
+                className="flex cursor-pointer items-center justify-center gap-2 rounded-xl border-2 border-ink bg-red px-4 py-3 font-medium text-white shadow-pop transition-all hover:scale-95 hover:shadow-none"
+              >
+                <Phone size={18} />
+                Call
+              </a>
+              <a
+                href={whatsappUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="flex cursor-pointer items-center justify-center gap-2 rounded-xl border-2 border-ink bg-white px-4 py-3 font-medium text-ink shadow-pop transition-all hover:scale-95 hover:shadow-none"
+              >
+                <MessageCircle size={18} />
+                WhatsApp
+              </a>
+            </div>
+            <p className="mt-3 text-sm text-ink">{listing.contactPhone}</p>
+            <p className="mt-1 text-xs text-ink/50">
               Listed by {ownerName}
               {owner.role ? ` (${owner.role})` : ""}
             </p>
