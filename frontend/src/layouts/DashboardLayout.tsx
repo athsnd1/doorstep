@@ -6,8 +6,8 @@ import Sidebar from '../components/Sidebar';
 import Navbar from '../components/Navbar';
 import BottomNavbar from '../components/BottomNavbar';
 
-// Fake counts for now. Real data comes later.
-const badges = { messages: 3, notifications: 2 };
+// Fake counts for now. Real data comes later. should be notifications where status is unread
+const badges = { notifications: 2 };
 
 export default function DashboardLayout() {
   const { user, signOut } = useAuth();

@@ -27,7 +27,7 @@ createRoot(document.getElementById('root')!).render(
           appearance={
             clerkAppearance
           }
-          
+
         >
           <App />
           <Toaster

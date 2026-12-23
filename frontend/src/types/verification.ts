@@ -59,6 +59,7 @@ export type SubmitApplicationInput = {
   propertyAddress?: string;
   authorizationDetails?: string;
   documents: DocumentDraft[];
+  phone?: string;
 };
 
 export type MyVerificationStatus = {

@@ -6,6 +6,8 @@ import {
 } from "../hooks/useVerification";
 import DocumentPicker from "../components/verification/DocumentPicker";
 import type { DocumentDraft } from "../types/verification";
+import { useMyProfile } from "../hooks/useProfile";
+import VerificationSummary from "../components/verification/VerificationSummary";
 
 const inputClass =
   "w-full rounded-xl border border-ink/20 bg-white p-3 text-sm text-ink outline-none focus:border-red";
@@ -28,6 +30,9 @@ export default function VerifyIdentityPage() {
   const [documents, setDocuments] = useState<DocumentDraft[]>([]);
   const [error, setError] = useState("");
   const { data: status, isLoading: statusLoading } = useMyVerification();
+  const { data: profile } = useMyProfile();
+  const [phone, setPhone] = useState<string | null>(null);
+  const phoneValue = phone ?? profile?.phone ?? "";
 
   if (!isLoaded || statusLoading) {
     return <p className="p-6 text-ink/70">Loading...</p>;
@@ -47,45 +52,17 @@ export default function VerifyIdentityPage() {
 
   const application = status?.application;
 
-  if (application?.status === "pending") {
-    return (
-      <div className="mx-auto max-w-xl p-6">
-        <div className="rounded-2xl bg-white p-8 text-center">
-          <h1 className="font-grotesk text-xl font-bold text-ink">
-            Application under review
-          </h1>
-          <p className="mt-2 text-sm text-ink/70">
-            Our team is reviewing your documents. You will be verified once
-            they are approved.
-          </p>
-        </div>
-      </div>
-    );
-  }
-
-  if (application?.status === "approved") {
-    return (
-      <div className="mx-auto max-w-xl p-6">
-        <div className="rounded-2xl bg-white p-8 text-center border border-ink/15">
-          <span className="rounded-full bg-blush px-3 py-1 text-xs font-medium text-red">
-            Verified
-          </span>
-          <h1 className="mt-3 font-grotesk text-xl font-bold text-ink">
-            You are verified
-          </h1>
-          <p className="mt-2 text-sm text-ink/70">
-            Your verified badge now shows on your listings.
-          </p>
-        </div>
-      </div>
-    );
-  }
+  const canApply = !application || application.status === "rejected";
 
   const isAgent = role === "agent";
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     setError("");
+
+    if (!phoneValue.trim()) {
+      return setError("Phone number is required");
+    }
 
     if (isAgent && !agencyName.trim()) {
       return setError("Agency name is required");
@@ -101,6 +78,7 @@ export default function VerifyIdentityPage() {
     }
 
     mutate({
+      phone: phoneValue,
       agencyName,
       agencyAddress,
       agencyPhone,
@@ -114,28 +92,39 @@ export default function VerifyIdentityPage() {
     <div className="mx-auto max-w-xl p-4 md:p-6">
       <header className="mb-6">
         <h1 className="font-grotesk text-2xl font-bold text-ink">
-          Verify your identity
+          {canApply ? "Verify your identity" : "Verification"}
         </h1>
-        <p className="mt-1 text-sm text-ink/70">
-          Verified {isAgent ? "agents" : "landlords"} get a badge on their
-          listings. Your documents are only seen by our admins and are deleted
-          once your application has been reviewed.
-        </p>
+        {canApply && (
+          <p className="mt-1 text-sm text-ink/70">
+            Verified {isAgent ? "agents" : "landlords"} get a badge on their
+            listings. Your documents are only seen by our admins and are
+            deleted once your application has been reviewed.
+          </p>
+        )}
       </header>
 
-      {application?.status === "rejected" && (
-        <div className="mb-5 rounded-2xl bg-blush p-4 text-sm text-ink border border-ink/15">
-          <p className="font-semibold">Your last application was rejected</p>
-          {application.rejectionReason && (
-            <p className="mt-1">{application.rejectionReason}</p>
-          )}
-          <p className="mt-2 text-ink/70">
-            Fix the issue and submit new documents below.
-          </p>
+      {application && (
+        <div className="mb-5">
+          <VerificationSummary application={application} />
         </div>
       )}
 
-      <form onSubmit={handleSubmit} className="space-y-5 rounded-2xl bg-white p-5 border border-ink/15">
+      {canApply && <form onSubmit={handleSubmit} className="space-y-5 rounded-2xl bg-white p-5 border border-ink/15">
+        <div>
+          <Label>Your phone number</Label>
+          <input
+            type="tel"
+            inputMode="tel"
+            value={phoneValue}
+            onChange={(e) => setPhone(e.target.value)}
+            placeholder="0803 123 4567"
+            className={inputClass}
+          />
+          <p className="mt-1 text-xs text-ink/50">
+            Students will see this number on your listings so they can contact you.
+          </p>
+        </div>
+        
         {isAgent ? (
           <>
             <div>
@@ -203,7 +192,7 @@ export default function VerifyIdentityPage() {
         >
           {isPending ? "Submitting..." : "Submit for verification"}
         </button>
-      </form>
+      </form>}
     </div>
   );
 }

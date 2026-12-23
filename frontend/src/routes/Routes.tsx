@@ -8,10 +8,10 @@ import RequireRole from './RequireRole';
 import {
   LoginPage, SignUpPage, NotFoundPage,
   AdminHome, StudentHome, AgentHome, LandlordHome,
-  NotifsPage,
+  NotifsPage, StudentListingsPage,
   VerificationPage,
   VerifyIdentityPage,
-  CreatePropertyPage,
+  CreatePropertyPage, ListingsApplicationsPage
 } from './LazyRoutes';
 import ChooseRolePage from '@/pages/ChooseRolePage';
 
@@ -30,6 +30,7 @@ export default function AppRoutes() {
         <Route path="/login/*" element={<LoginPage />} />
         <Route path="/sign-up/*" element={<SignUpPage />} />
 
+
         <Route path="/choose-role" element={<ChooseRolePage />} />
 
         <Route path="/dashboard" element={<DashboardRedirect />} />
@@ -38,6 +39,7 @@ export default function AppRoutes() {
           <Route element={<DashboardLayout />}>
             <Route index element={<StudentHome />} />
             <Route path="notifications" element={<NotifsPage />} />
+            <Route path="listings" element={<StudentListingsPage />} />
             {/* real student pages go here, above the catch-all */}
             <Route path="*" element={<NotFoundPage />} />
           </Route>
@@ -48,6 +50,8 @@ export default function AppRoutes() {
             <Route index element={<AgentHome />} />
             <Route path="notifications" element={<NotifsPage />} />
             <Route path="verify-identity" element={<VerifyIdentityPage />} />
+            <Route path="applications" element={<ListingsApplicationsPage />} />
+            <Route path="create-listing" element={<CreatePropertyPage />} />
             {/* real agent pages go here, above the catch-all */}
             <Route path="*" element={<NotFoundPage />} />
           </Route>
@@ -59,6 +63,7 @@ export default function AppRoutes() {
             <Route path="notifications" element={<NotifsPage />} />
             <Route path="verify-identity" element={<VerifyIdentityPage />} />
             <Route path="create-listing" element={<CreatePropertyPage />} />
+            <Route path="applications" element={<ListingsApplicationsPage />} />
             {/* real landlord pages go here, above the catch-all */}
             <Route path="*" element={<NotFoundPage />} />
           </Route>
@@ -69,12 +74,13 @@ export default function AppRoutes() {
             <Route index element={<AdminHome />} />
             <Route path="notifications" element={<NotifsPage />} />
             <Route path="verification" element={<VerificationPage />} />
+            
             {/* real admin pages go here, above the catch-all */}
             <Route path="*" element={<NotFoundPage />} />
           </Route>
         </Route>
 
-        
+
       </Routes>
     </Suspense>
   );

@@ -10,6 +10,7 @@ import {
   uploadVerificationDocument,
   deleteVerificationDocuments,
 } from "./storage.service.js";
+import { normalizeNigerianPhone } from "./users.service.js";
 
 type DocumentType = (typeof verificationDocumentTypeEnum.enumValues)[number];
 
@@ -73,6 +74,17 @@ export async function submitVerificationApplication({
     throw httpError(400, "Property address is required");
   }
 
+  // Contact number: use the one in the form, else the one already saved
+  let phone = user.phone;
+  if (typeof body.phone === "string" && body.phone.trim()) {
+    const normalized = normalizeNigerianPhone(body.phone);
+    if (!normalized) {
+      throw httpError(400, "Enter a valid Nigerian mobile number, e.g. 0803 123 4567");
+    }
+    phone = normalized;
+  }
+  if (!phone) throw httpError(400, "A phone number is required");
+
   // Upload files first, remember the keys so we can clean up on failure
   const uploaded: Awaited<ReturnType<typeof uploadVerificationDocument>>[] = [];
   try {
@@ -106,7 +118,7 @@ export async function submitVerificationApplication({
 
       await tx
         .update(users)
-        .set({ verificationStatus: "pending" })
+        .set({ verificationStatus: "pending", phone })
         .where(eq(users.id, user.id));
 
       return application;

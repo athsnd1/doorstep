@@ -34,7 +34,7 @@ export default function ApplicationCard({
     <button
       type="button"
       onClick={() => onSelect(application.id)}
-      className={`w-full rounded-2xl border bg-white p-4 text-left transition ${
+      className={`w-full rounded-2xl border bg-white p-4 text-left transition cursor-pointer hover:bg-blush/15 ${
         isSelected ? "border-red" : "border-ink/10 hover:border-ink/30"
       }`}
     >

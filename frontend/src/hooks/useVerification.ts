@@ -59,10 +59,14 @@ export function useReviewApplication() {
           : "Application rejected",
         { id: ctx?.toastId }
       );
-      queryClient.invalidateQueries({ queryKey: ["verification", "pending"] });
     },
-    onError: (_err, _vars, ctx) => {
+    onError: (err, _vars, ctx) => {
       toast.error("Could not save decision", { id: ctx?.toastId });
+      console.error(err);
+    },
+    onSettled: () => {
+      queryClient.invalidateQueries({ queryKey: ["verification", "pending"] });
+      queryClient.invalidateQueries({ queryKey: ["profile", "me"] });
     },
   });
 }
@@ -75,6 +79,7 @@ export function useSubmitApplication() {
       const form = new FormData();
 
       const fields = [
+        "phone",
         "agencyName",
         "agencyAddress",
         "agencyPhone",
@@ -103,7 +108,6 @@ export function useSubmitApplication() {
     onMutate: () => ({ toastId: toast.loading("Submitting application...") }),
     onSuccess: (_data, _vars, ctx) => {
       toast.success("Application submitted", { id: ctx?.toastId });
-      queryClient.invalidateQueries({ queryKey: ["verification", "me"] });
     },
     onError: (err, _vars, ctx) => {
       const message =
@@ -111,11 +115,16 @@ export function useSubmitApplication() {
           ? err.response.data.message
           : "Could not submit application";
       toast.error(message, { id: ctx?.toastId });
+      console.error(err);
     },
+    onSettled: () => {
+      queryClient.invalidateQueries({ queryKey: ["verification", "me"] });
+      queryClient.invalidateQueries({ queryKey: ["profile", "me"] });
+    }
   });
 }
 
-export function useMyVerification() {
+export function useMyVerification(enabled = true) {
   return useQuery({
     queryKey: ["verification", "me"],
     queryFn: async () => {
@@ -124,5 +133,6 @@ export function useMyVerification() {
       );
       return data;
     },
+    enabled,
   });
 }
