@@ -3,6 +3,7 @@ import { useNavigate } from "react-router";
 import { useUser } from "@clerk/react";
 import { useMyListings } from "../hooks/useListings";
 import MyListingCard from "../components/listings/MyListingCard";
+import LoadingPage from "./LoadingPage";
 
 type Filter = "all" | "pending" | "approved" | "rejected";
 
@@ -26,7 +27,7 @@ export default function ListingsApplicationsPage() {
   const goCreate = () => navigate(`/dashboard/${role}/create-listing`);
 
   if (isLoading) {
-    return <p className="p-6 text-ink/70">Loading your listings...</p>;
+    return <LoadingPage />
   }
 
   if (isError) {

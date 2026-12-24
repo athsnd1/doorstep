@@ -2,6 +2,7 @@ import { isAxiosError } from "axios";
 import { useMyProfile } from "../hooks/useProfile";
 import PhoneForm from "../components/profile/PhoneForm";
 import type { ProfileVerification, UserRole } from "../types/profile";
+import LoadingPage from "./LoadingPage";
 
 const ROLE_LABELS: Record<UserRole, string> = {
   student: "Student",
@@ -30,7 +31,7 @@ export default function PersonalInfoPage() {
   const { data, isLoading, isError, error, refetch } = useMyProfile();
 
   if (isLoading) {
-    return <p className="text-sm text-ink/70">Loading your details...</p>;
+    return <LoadingPage />;
   }
 
   if (isError || !data) {

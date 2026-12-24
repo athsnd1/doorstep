@@ -1,6 +1,7 @@
 import { useNavigate } from "react-router";
 import { useSavedListings } from "../../hooks/useListings";
 import ListingCard from "../../components/ListingCard";
+import LoadingPage from "../LoadingPage";
 
 const primaryButton =
   "cursor-pointer rounded-xl border-2 border-ink bg-red px-4 py-2 font-medium text-white shadow-pop transition-all hover:scale-95 hover:shadow-none";
@@ -10,7 +11,7 @@ export default function SavedListingsPage() {
   const { data, isLoading, isError, refetch } = useSavedListings();
 
   if (isLoading) {
-    return <p className="p-6 text-ink/70">Loading saved listings...</p>;
+    return <LoadingPage />;
   }
 
   if (isError) {

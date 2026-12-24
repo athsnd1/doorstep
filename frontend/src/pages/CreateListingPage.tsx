@@ -7,6 +7,7 @@ import { useCreateListing } from "../hooks/useListings";
 import ImagePicker from "../components/listings/ImagePicker";
 import { AMENITY_LABELS, PROPERTY_TYPE_LABELS } from "../config/listing";
 import type { Amenity, ImageDraft, PropertyType } from "../types/listings";
+import LoadingPage from "./LoadingPage";
 
 const inputClass =
   "w-full rounded-xl border border-ink/20 bg-white p-3 text-sm text-ink outline-none focus:border-red";
@@ -60,7 +61,7 @@ export default function CreateListingPage() {
     );
 
   if (!isLoaded || verificationLoading) {
-    return <p className="p-6 text-ink/70">Loading...</p>;
+    return <LoadingPage />;
   }
 
   const role = user?.publicMetadata?.role;

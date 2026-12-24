@@ -23,6 +23,7 @@ import ReviewsSection from "../components/reviews/ReviewsSection";
 import { AVAILABILITY_LABELS, PROPERTY_TYPE_LABELS } from "../config/listing";
 import { formatNaira } from "../lib/format";
 import type { ListingChanges, PropertyType } from "../types/listings";
+import LoadingPage from "./LoadingPage";
 
 const primaryButton =
   "cursor-pointer rounded-xl border-2 border-ink bg-red px-4 py-2 font-medium text-white shadow-pop transition-all hover:scale-95 hover:shadow-none";
@@ -56,7 +57,7 @@ export default function ViewPropertyPage() {
   const goBack = () => navigate(`/dashboard/${role}/listings`);
 
   if (isLoading) {
-    return <p className="p-6 text-ink/70">Loading listing...</p>;
+    return <LoadingPage />
   }
 
   if (isError || !listing) {
