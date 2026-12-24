@@ -700,6 +700,9 @@ export async function browseListings(
       city: properties.city,
       verificationStatus: properties.verificationStatus,
       availability: properties.availability,
+      bedrooms: properties.bedrooms,
+      bathrooms: properties.bathrooms,
+      createdAt: properties.createdAt,
     })
     .from(properties)
     .where(where)
@@ -818,6 +821,9 @@ export async function listSavedListings(clerkId: string) {
       city: properties.city,
       verificationStatus: properties.verificationStatus,
       availability: properties.availability,
+      bedrooms: properties.bedrooms,
+      bathrooms: properties.bathrooms,
+      createdAt: properties.createdAt,
     })
     .from(savedProperties)
     .innerJoin(properties, eq(savedProperties.propertyId, properties.id))

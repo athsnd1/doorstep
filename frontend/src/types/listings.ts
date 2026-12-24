@@ -162,6 +162,9 @@ export type BrowseListing = {
   coverImageUrl: string | null;
   availability: Availability;
   isSaved: boolean;
+  bedrooms: number | null;
+  bathrooms: number | null;
+  createdAt: string;
 };
 
 export type BrowseResponse = {

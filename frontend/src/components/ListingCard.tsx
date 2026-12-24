@@ -1,8 +1,15 @@
 import { Link } from "react-router";
-import { BadgeCheck, Heart } from "lucide-react";
+import {
+  BadgeCheck,
+  Bath,
+  BedDouble,
+  Clock,
+  Heart,
+  MapPin,
+} from "lucide-react";
 import type { BrowseListing } from "../types/listings";
-import { AVAILABILITY_LABELS, PROPERTY_TYPE_LABELS } from "../config/listing";
-import { formatNaira } from "../lib/format";
+import { AVAILABILITY_LABELS } from "../config/listing";
+import { formatNaira, timeAgo } from "../lib/format";
 import { useToggleSave } from "../hooks/useListings";
 
 type Props = {
@@ -16,6 +23,9 @@ export default function ListingCard({ listing, to }: Props) {
   const location = [listing.neighbourhood, listing.city]
     .filter(Boolean)
     .join(", ");
+
+  const bedrooms = listing.bedrooms ?? 0;
+  const bathrooms = listing.bathrooms ?? 0;
 
   return (
     <div className="relative overflow-hidden rounded-2xl border border-ink/15 bg-white font-grotesk transition-all hover:-translate-y-0.5 hover:border-ink/30">
@@ -38,7 +48,7 @@ export default function ListingCard({ listing, to }: Props) {
           )}
 
           {listing.verificationStatus === "approved" && (
-            <span className="absolute bottom-3 left-3 flex items-center gap-1 rounded-full bg-red px-2.5 py-1 text-xs font-medium text-white">
+            <span className="absolute bottom-3 left-3 flex items-center gap-1 rounded-full bg-blush px-2.5 py-1 text-xs font-medium text-red">
               <BadgeCheck size={14} />
               Verified
             </span>
@@ -49,14 +59,37 @@ export default function ListingCard({ listing, to }: Props) {
           <h3 className="truncate text-base font-semibold text-ink">
             {listing.title}
           </h3>
-          <p className="truncate text-sm text-ink/70">
-            {PROPERTY_TYPE_LABELS[listing.type]}
-            {location ? ` · ${location}` : ""}
-          </p>
+
+          {location && (
+            <p className="mt-1 flex items-center gap-1.5 text-sm text-ink/70">
+              <MapPin size={14} className="shrink-0" />
+              <span className="truncate">{location}</span>
+            </p>
+          )}
+
           <p className="mt-2 text-lg font-bold text-red">
             {formatNaira(listing.price)}
-            <span className="text-xs font-medium text-ink/70"> /year</span>
+            <span className="text-xs font-medium text-ink/70"> / year</span>
           </p>
+
+          <div className="mt-3 flex items-center justify-between gap-3 border-t border-ink/10 pt-3 text-xs text-ink/70">
+            {bedrooms > 0 && (
+              <span className="flex items-center gap-1.5">
+                <BedDouble size={15} />
+                {bedrooms} {bedrooms === 1 ? "Bed" : "Beds"}
+              </span>
+            )}
+            {bathrooms > 0 && (
+              <span className="flex items-center gap-1.5">
+                <Bath size={15} />
+                {bathrooms} {bathrooms === 1 ? "Bath" : "Baths"}
+              </span>
+            )}
+            <span className="flex items-center gap-1.5">
+              <Clock size={15} />
+              {timeAgo(listing.createdAt)}
+            </span>
+          </div>
         </div>
       </Link>
 
