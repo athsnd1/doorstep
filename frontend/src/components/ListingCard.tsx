@@ -11,6 +11,7 @@ import type { BrowseListing } from "../types/listings";
 import { AVAILABILITY_LABELS } from "../config/listing";
 import { formatNaira, timeAgo } from "../lib/format";
 import { useToggleSave } from "../hooks/useListings";
+import RatingBadge from "./listings/RatingBadge";
 
 type Props = {
   listing: BrowseListing;
@@ -67,10 +68,16 @@ export default function ListingCard({ listing, to }: Props) {
             </p>
           )}
 
-          <p className="mt-2 text-lg font-bold text-red">
-            {formatNaira(listing.price)}
-            <span className="text-xs font-medium text-ink/70"> / year</span>
-          </p>
+          <div className="mt-2 flex items-center justify-between gap-3">
+            <p className="text-lg font-bold text-red">
+              {formatNaira(listing.price)}
+              <span className="text-xs font-medium text-ink/70"> / year</span>
+            </p>
+            <RatingBadge
+              value={listing.averageRating}
+              count={listing.reviewCount}
+            />
+          </div>
 
           <div className="mt-3 flex items-center justify-between gap-3 border-t border-ink/10 pt-3 text-xs text-ink/70">
             {bedrooms > 0 && (

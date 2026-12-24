@@ -23,6 +23,7 @@ import {
 } from "../db/schema.js";
 import { normalizeNigerianPhone } from "./users.service.js";
 import { uploadListingImage, deleteListingImages } from "./storage.service.js";
+import { getRatingSummaries } from "./reviews.service.js";
 
 type PropertyType = (typeof propertyTypeEnum.enumValues)[number];
 
@@ -320,7 +321,9 @@ export async function getListing(clerkId: string, listingId: string) {
         eq(savedProperties.userId, user.id),
         eq(savedProperties.propertyId, listingId)
       )
-    );
+  );
+
+  const rating = (await getRatingSummaries([listingId])).get(listingId);
 
   const { ownerId: _ownerId, rejectionReason, ...listing } = row;
 
@@ -330,6 +333,8 @@ export async function getListing(clerkId: string, listingId: string) {
     rejectionReason: isOwner ? rejectionReason : null,
     isOwner,
     isSaved: Boolean(savedRow),
+    averageRating: rating?.average ?? null,
+    reviewCount: rating?.count ?? 0,
     images,
   };
 }
@@ -744,11 +749,14 @@ export async function browseListings(
       )
     );
   const savedIds = new Set(saved.map((s) => s.propertyId));
+  const ratings = await getRatingSummaries(rows.map((r) => r.id));
 
   const items = rows.map((row) => ({
     ...row,
     coverImageUrl: covers.find((c) => c.propertyId === row.id)?.imageUrl ?? null,
     isSaved: savedIds.has(row.id),
+    averageRating: ratings.get(row.id)?.average ?? null,
+    reviewCount: ratings.get(row.id)?.count ?? 0,
   }));
 
   return { items, total, page, pageSize };
@@ -853,10 +861,14 @@ export async function listSavedListings(clerkId: string) {
         eq(propertyImages.isPrimary, true)
       )
     );
+  
+  const ratings = await getRatingSummaries(rows.map((r) => r.id));
 
   return rows.map((row) => ({
     ...row,
     coverImageUrl: covers.find((c) => c.propertyId === row.id)?.imageUrl ?? null,
     isSaved: true,
+    averageRating: ratings.get(row.id)?.average ?? null,
+    reviewCount: ratings.get(row.id)?.count ?? 0,
   }));
 }

@@ -149,6 +149,8 @@ export type ListingDetail = {
     sortOrder: number;
   }[];
   isSaved: boolean;
+  averageRating: number | null;
+  reviewCount: number;
 };
 
 export type BrowseListing = {
@@ -165,6 +167,8 @@ export type BrowseListing = {
   bedrooms: number | null;
   bathrooms: number | null;
   createdAt: string;
+  averageRating: number | null;
+  reviewCount: number;
 };
 
 export type BrowseResponse = {

@@ -1,25 +1,28 @@
 import { isAxiosError } from "axios";
+import toast from "react-hot-toast";
 import { useNavigate, useParams } from "react-router";
 import { useUser } from "@clerk/react";
 import {
   ArrowLeft,
   BadgeCheck,
-  Bath,
-  BedDouble,
-  MapPin,
+  Heart,
   MessageCircle,
-  Phone, Heart
+  Phone,
 } from "lucide-react";
-import { useListing, useToggleSave } from "../hooks/useListings";
+import {
+  useListing,
+  useToggleSave,
+  useUpdateListing,
+} from "../hooks/useListings";
 import PhotoGallery from "../components/listings/PhotoGallery";
 import ListingStatusBadge from "../components/listings/ListingStatusBadge";
-import {
-  AMENITY_LABELS,
-  AVAILABILITY_LABELS,
-  PROPERTY_TYPE_LABELS,
-} from "../config/listing";
+import RatingBadge from "../components/listings/RatingBadge";
+import EditableField from "../components/listings/EditableField";
+import AmenitiesEditor from "../components/listings/AmenitiesEditor";
+import ReviewsSection from "../components/reviews/ReviewsSection";
+import { AVAILABILITY_LABELS, PROPERTY_TYPE_LABELS } from "../config/listing";
 import { formatNaira } from "../lib/format";
-import type { Amenity } from "../types/listings";
+import type { ListingChanges, PropertyType } from "../types/listings";
 
 const primaryButton =
   "cursor-pointer rounded-xl border-2 border-ink bg-red px-4 py-2 font-medium text-white shadow-pop transition-all hover:scale-95 hover:shadow-none";
@@ -28,6 +31,12 @@ const secondaryButton =
   "cursor-pointer rounded-xl border-2 border-ink bg-white px-4 py-2 font-medium text-ink shadow-pop transition-all hover:scale-95 hover:shadow-none";
 
 const sectionClass = "rounded-2xl border border-ink/15 bg-white p-4";
+
+const TYPE_OPTIONS = Object.entries(PROPERTY_TYPE_LABELS).map(
+  ([value, label]) => ({ value, label })
+);
+
+const text = (value: string) => <p className="text-sm text-ink">{value}</p>;
 
 export default function ViewPropertyPage() {
   const { listingId } = useParams();
@@ -40,8 +49,8 @@ export default function ViewPropertyPage() {
     error,
     refetch,
   } = useListing(listingId);
-
   const { mutate: toggleSave } = useToggleSave();
+  const { mutate: update, isPending: isSaving } = useUpdateListing();
 
   const role = user?.publicMetadata?.role;
   const goBack = () => navigate(`/dashboard/${role}/listings`);
@@ -84,17 +93,31 @@ export default function ViewPropertyPage() {
   }
 
   const { owner } = listing;
-  const location = [listing.neighbourhood, listing.city]
-    .filter(Boolean)
-    .join(", ");
+  const canEdit = listing.isOwner;
   const ownerName =
     [owner.firstName, owner.lastName].filter(Boolean).join(" ") ||
     "Doorstep user";
-  const hasRooms = listing.bedrooms !== null || listing.bathrooms !== null;
+
   // wa.me wants the number with digits only, no + sign
   const whatsappUrl = `https://wa.me/${listing.contactPhone.replace(/\D/g, "")}?text=${encodeURIComponent(
     `Hi, I am interested in "${listing.title}" on Doorstep.`
   )}`;
+
+  const save = (changes: ListingChanges, done: () => void) =>
+    update(
+      { listingId: listing.id, changes },
+      {
+        onSuccess: (data) => {
+          if (
+            listing.verificationStatus !== "pending" &&
+            data.verificationStatus === "pending"
+          ) {
+            toast("Your listing is back in review until an admin approves it.");
+          }
+          done();
+        },
+      }
+    );
 
   return (
     <div className="mx-auto max-w-5xl p-4 md:p-6">
@@ -107,7 +130,7 @@ export default function ViewPropertyPage() {
         Back to listings
       </button>
 
-      {listing.isOwner && listing.verificationStatus === "pending" && (
+      {canEdit && listing.verificationStatus === "pending" && (
         <div className="mb-5 rounded-2xl border border-ink/15 bg-blush p-4 text-sm text-ink">
           <p className="font-semibold">This listing is under review</p>
           <p className="mt-1 text-ink/70">
@@ -117,14 +140,25 @@ export default function ViewPropertyPage() {
         </div>
       )}
 
-      {listing.isOwner && listing.verificationStatus === "rejected" && (
+      {canEdit && listing.verificationStatus === "approved" && (
+        <div className="mb-5 rounded-2xl border border-ink/15 bg-blush p-4 text-sm text-ink">
+          <p className="font-semibold">Editing sends this listing back for review</p>
+          <p className="mt-1 text-ink/70">
+            If you change any detail below, the Verified badge goes away until
+            an admin approves the change. Changing availability does not.
+          </p>
+        </div>
+      )}
+
+      {canEdit && listing.verificationStatus === "rejected" && (
         <div className="mb-5 rounded-2xl border border-ink/15 bg-blush p-4 text-sm text-ink">
           <p className="font-semibold">This listing was rejected</p>
           {listing.rejectionReason && (
             <p className="mt-1">{listing.rejectionReason}</p>
           )}
           <p className="mt-2 text-ink/70">
-            Students cannot see it while it is rejected.
+            Students cannot see it while it is rejected. Fix the details below:
+            saving a change sends it back for review.
           </p>
         </div>
       )}
@@ -134,7 +168,7 @@ export default function ViewPropertyPage() {
 
         <div className="mt-5 space-y-4 lg:mt-0">
           <div className="flex flex-wrap items-center gap-2">
-            {listing.isOwner ? (
+            {canEdit ? (
               <ListingStatusBadge status={listing.verificationStatus} />
             ) : (
               listing.verificationStatus === "approved" && (
@@ -144,23 +178,46 @@ export default function ViewPropertyPage() {
                 </span>
               )
             )}
-            <span className="rounded-full bg-blush px-3 py-1 text-xs font-medium text-red">
-              {PROPERTY_TYPE_LABELS[listing.type]}
-            </span>
             <span className="rounded-full border border-ink/15 bg-white px-3 py-1 text-xs font-medium text-ink">
               {AVAILABILITY_LABELS[listing.availability]}
             </span>
           </div>
 
           <div className="flex items-start justify-between gap-3">
-            <div>
-              <h1 className="font-grotesk text-2xl font-bold text-ink">
-                {listing.title}
-              </h1>
-              <p className="mt-1 text-xl font-bold text-red">
-                {formatNaira(listing.price)}
-                <span className="text-sm font-medium">/year</span>
-              </p>
+            <div className="min-w-0 flex-1 space-y-2">
+              <EditableField
+                canEdit={canEdit}
+                isSaving={isSaving}
+                value={listing.title}
+                maxLength={100}
+                display={
+                  <h1 className="font-grotesk text-2xl font-bold text-ink">
+                    {listing.title}
+                  </h1>
+                }
+                onSave={(v, done) => save({ title: v }, done)}
+              />
+
+              <EditableField
+                canEdit={canEdit}
+                isSaving={isSaving}
+                value={String(Number(listing.price))}
+                inputMode="numeric"
+                display={
+                  <p className="text-xl font-bold text-red">
+                    {formatNaira(listing.price)}
+                    <span className="text-sm font-medium">/year</span>
+                  </p>
+                }
+                onSave={(v, done) =>
+                  save({ price: v.replace(/[,\s]/g, "") }, done)
+                }
+              />
+
+              <RatingBadge
+                value={listing.averageRating}
+                count={listing.reviewCount}
+              />
             </div>
 
             {role === "student" && (
@@ -183,48 +240,95 @@ export default function ViewPropertyPage() {
             )}
           </div>
 
-          <div className={sectionClass}>
-            <p className="flex items-start gap-2 text-sm text-ink">
-              <MapPin size={16} className="mt-0.5 shrink-0 text-red" />
-              <span>
-                {location}
-                <span className="block text-ink/70">{listing.address}</span>
-              </span>
-            </p>
+          <div className={`${sectionClass} space-y-4`}>
+            <EditableField
+              label="Property type"
+              kind="select"
+              options={TYPE_OPTIONS}
+              canEdit={canEdit}
+              isSaving={isSaving}
+              value={listing.type}
+              display={text(PROPERTY_TYPE_LABELS[listing.type])}
+              onSave={(v, done) => save({ type: v as PropertyType }, done)}
+            />
 
-            {hasRooms && (
-              <div className="mt-3 flex gap-5 text-sm text-ink">
-                {listing.bedrooms !== null && (
-                  <span className="flex items-center gap-1.5">
-                    <BedDouble size={16} className="text-red" />
-                    {listing.bedrooms}{" "}
-                    {listing.bedrooms === 1 ? "bedroom" : "bedrooms"}
-                  </span>
+            {(listing.neighbourhood || canEdit) && (
+              <EditableField
+                label="Area"
+                canEdit={canEdit}
+                isSaving={isSaving}
+                value={listing.neighbourhood ?? ""}
+                maxLength={80}
+                display={text(listing.neighbourhood || "Not set")}
+                onSave={(v, done) => save({ neighbourhood: v }, done)}
+              />
+            )}
+
+            <EditableField
+              label="City"
+              canEdit={canEdit}
+              isSaving={isSaving}
+              value={listing.city}
+              maxLength={80}
+              display={text(listing.city)}
+              onSave={(v, done) => save({ city: v }, done)}
+            />
+
+            <EditableField
+              label="Address"
+              canEdit={canEdit}
+              isSaving={isSaving}
+              value={listing.address}
+              maxLength={200}
+              display={text(listing.address)}
+              onSave={(v, done) => save({ address: v }, done)}
+            />
+
+            {(listing.bedrooms !== null || canEdit) && (
+              <EditableField
+                label="Bedrooms"
+                kind="number"
+                canEdit={canEdit}
+                isSaving={isSaving}
+                value={listing.bedrooms === null ? "" : String(listing.bedrooms)}
+                display={text(
+                  listing.bedrooms === null ? "Not set" : String(listing.bedrooms)
                 )}
-                {listing.bathrooms !== null && (
-                  <span className="flex items-center gap-1.5">
-                    <Bath size={16} className="text-red" />
-                    {listing.bathrooms}{" "}
-                    {listing.bathrooms === 1 ? "bathroom" : "bathrooms"}
-                  </span>
+                onSave={(v, done) =>
+                  save({ bedrooms: v.trim() === "" ? null : Number(v) }, done)
+                }
+              />
+            )}
+
+            {(listing.bathrooms !== null || canEdit) && (
+              <EditableField
+                label="Bathrooms"
+                kind="number"
+                canEdit={canEdit}
+                isSaving={isSaving}
+                value={
+                  listing.bathrooms === null ? "" : String(listing.bathrooms)
+                }
+                display={text(
+                  listing.bathrooms === null
+                    ? "Not set"
+                    : String(listing.bathrooms)
                 )}
-              </div>
+                onSave={(v, done) =>
+                  save({ bathrooms: v.trim() === "" ? null : Number(v) }, done)
+                }
+              />
             )}
           </div>
 
-          {listing.amenities.length > 0 && (
+          {(listing.amenities.length > 0 || canEdit) && (
             <div className={sectionClass}>
-              <p className="mb-2 text-xs text-ink/50">Amenities</p>
-              <div className="flex flex-wrap gap-2">
-                {listing.amenities.map((amenity) => (
-                  <span
-                    key={amenity}
-                    className="rounded-full border border-ink/15 bg-cream px-3 py-1 text-xs text-ink"
-                  >
-                    {AMENITY_LABELS[amenity as Amenity] ?? amenity}
-                  </span>
-                ))}
-              </div>
+              <AmenitiesEditor
+                amenities={listing.amenities}
+                canEdit={canEdit}
+                isSaving={isSaving}
+                onSave={(amenities, done) => save({ amenities }, done)}
+              />
             </div>
           )}
 
@@ -248,8 +352,20 @@ export default function ViewPropertyPage() {
                 WhatsApp
               </a>
             </div>
-            <p className="mt-3 text-sm text-ink">{listing.contactPhone}</p>
-            <p className="mt-1 text-xs text-ink/50">
+
+            <div className="mt-3">
+              <EditableField
+                label="Phone number"
+                inputMode="tel"
+                canEdit={canEdit}
+                isSaving={isSaving}
+                value={listing.contactPhone}
+                display={text(listing.contactPhone)}
+                onSave={(v, done) => save({ contactPhone: v }, done)}
+              />
+            </div>
+
+            <p className="mt-3 text-xs text-ink/50">
               Listed by {ownerName}
               {owner.role ? ` (${owner.role})` : ""}
             </p>
@@ -257,14 +373,28 @@ export default function ViewPropertyPage() {
         </div>
       </div>
 
-      {listing.description && (
+      {(listing.description || canEdit) && (
         <div className={`mt-6 ${sectionClass}`}>
           <h2 className="font-grotesk font-semibold text-ink">Description</h2>
-          <p className="mt-2 whitespace-pre-line text-sm text-ink/80">
-            {listing.description}
-          </p>
+          <div className="mt-2">
+            <EditableField
+              kind="textarea"
+              canEdit={canEdit}
+              isSaving={isSaving}
+              value={listing.description ?? ""}
+              maxLength={2000}
+              display={
+                <p className="whitespace-pre-line text-sm text-ink/80">
+                  {listing.description || "No description yet."}
+                </p>
+              }
+              onSave={(v, done) => save({ description: v }, done)}
+            />
+          </div>
         </div>
       )}
+
+      <ReviewsSection listingId={listing.id} isStudent={role === "student"} />
     </div>
   );
 }

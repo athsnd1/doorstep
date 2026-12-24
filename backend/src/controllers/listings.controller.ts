@@ -40,6 +40,7 @@ export async function createListingHandler(req: Request, res: Response) {
 }
 
 function handleError(res: Response, err: any) {
+  if (!err.status) console.error(err);
   const status = err.status ?? 500;
   return res
     .status(status)

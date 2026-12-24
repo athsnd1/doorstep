@@ -13,6 +13,11 @@ import {
   setCoverImageHandler, browseListingsHandler, getSavedListingsHandler,
   saveListingHandler, unsaveListingHandler
 } from "../controllers/listings.controller.js";
+import {
+  deleteReviewHandler,
+  getReviewsHandler,
+  saveReviewHandler,
+} from "../controllers/reviews.controller.js";
 
 const router = Router();
 
@@ -38,5 +43,8 @@ router.delete("/:listingId/images/:imageId", removeListingImageHandler);
 router.patch("/:listingId/images/:imageId/cover", setCoverImageHandler);
 router.post("/:listingId/save", saveListingHandler);
 router.delete("/:listingId/save", unsaveListingHandler);
+router.get("/:listingId/reviews", getReviewsHandler);
+router.put("/:listingId/reviews", saveReviewHandler);
+router.delete("/:listingId/reviews", deleteReviewHandler);
 
 export default router;
