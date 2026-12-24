@@ -10,7 +10,8 @@ import {
   reviewListingHandler,
   getMyListings, getListingHandler, updateListingHandler,
   deleteListingHandler, addListingImagesHandler, removeListingImageHandler,
-  setCoverImageHandler, browseListingsHandler
+  setCoverImageHandler, browseListingsHandler, getSavedListingsHandler,
+  saveListingHandler, unsaveListingHandler
 } from "../controllers/listings.controller.js";
 
 const router = Router();
@@ -25,6 +26,7 @@ const handleUpload = (req: any, res: any, next: any) =>
 router.post("/", handleUpload, createListingHandler);
 router.get("/", browseListingsHandler);
 router.get("/mine", getMyListings);
+router.get("/saved", getSavedListingsHandler);
 // Admins only
 router.get("/admin/pending", requireAdmin, getPendingListings);
 router.patch("/admin/:listingId/review", requireAdmin, reviewListingHandler);
@@ -34,5 +36,7 @@ router.delete("/:listingId", deleteListingHandler);
 router.post("/:listingId/images", handleUpload, addListingImagesHandler);
 router.delete("/:listingId/images/:imageId", removeListingImageHandler);
 router.patch("/:listingId/images/:imageId/cover", setCoverImageHandler);
+router.post("/:listingId/save", saveListingHandler);
+router.delete("/:listingId/save", unsaveListingHandler);
 
 export default router;

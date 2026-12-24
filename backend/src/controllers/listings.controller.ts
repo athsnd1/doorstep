@@ -8,7 +8,8 @@ import {
   listMyListings,
   removeListingImage,
   setCoverImage,
-  updateListing, browseListings
+  updateListing, browseListings,
+  saveListing, unsaveListing, listSavedListings
 } from "../services/listings.service.js";
 import {
   listPendingListings,
@@ -171,7 +172,44 @@ export async function browseListingsHandler(req: Request, res: Response) {
   if (!userId) return res.status(401).json({ message: "Unauthorized" });
 
   try {
-    return res.json(await browseListings(req.query));
+        return res.json(await browseListings(userId, req.query));
+  } catch (err) {
+    return handleError(res, err);
+  }
+}
+
+export async function getSavedListingsHandler(req: Request, res: Response) {
+  const { userId } = getAuth(req);
+  if (!userId) return res.status(401).json({ message: "Unauthorized" });
+
+  try {
+    return res.json(await listSavedListings(userId));
+  } catch (err) {
+    return handleError(res, err);
+  }
+}
+
+export async function saveListingHandler(req: Request, res: Response) {
+  const { userId } = getAuth(req);
+  if (!userId) return res.status(401).json({ message: "Unauthorized" });
+
+  try {
+    return res.json(
+      await saveListing(userId, req.params.listingId as string)
+    );
+  } catch (err) {
+    return handleError(res, err);
+  }
+}
+
+export async function unsaveListingHandler(req: Request, res: Response) {
+  const { userId } = getAuth(req);
+  if (!userId) return res.status(401).json({ message: "Unauthorized" });
+
+  try {
+    return res.json(
+      await unsaveListing(userId, req.params.listingId as string)
+    );
   } catch (err) {
     return handleError(res, err);
   }

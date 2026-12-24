@@ -12,7 +12,7 @@ import {
   VerificationPage,
   VerifyIdentityPage, ApprovalsPage,
   CreatePropertyPage, ListingsApplicationsPage,
-  MyListingsPage, ViewPropertyPage
+  MyListingsPage, ViewPropertyPage, SavedListingsPage
 } from './LazyRoutes';
 import ChooseRolePage from '@/pages/ChooseRolePage';
 
@@ -42,6 +42,8 @@ export default function AppRoutes() {
             <Route path="notifications" element={<NotifsPage />} />
             <Route path="listings" element={<StudentListingsPage />} />
             <Route path="listings/:listingId" element={<ViewPropertyPage />} />
+            <Route path="saved" element={<SavedListingsPage />} />
+            
             {/* real student pages go here, above the catch-all */}
             <Route path="*" element={<NotFoundPage />} />
           </Route>

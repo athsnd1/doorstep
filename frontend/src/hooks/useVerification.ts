@@ -7,7 +7,7 @@ import type {
   ReviewApplicationInput,
   MyVerificationStatus,
 } from "../types/verification.ts";
-import { isAxiosError } from "axios";
+// import { isAxiosError } from "axios";
 import type { SubmitApplicationInput } from "../types/verification.ts";
 import { getErrorMessage } from "../lib/errors";
 

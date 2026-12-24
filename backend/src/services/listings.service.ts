@@ -19,6 +19,7 @@ import {
   properties,
   propertyImages,
   propertyTypeEnum,
+  savedProperties,
 } from "../db/schema.js";
 import { normalizeNigerianPhone } from "./users.service.js";
 import { uploadListingImage, deleteListingImages } from "./storage.service.js";
@@ -311,6 +312,16 @@ export async function getListing(clerkId: string, listingId: string) {
     .where(eq(propertyImages.propertyId, listingId))
     .orderBy(asc(propertyImages.sortOrder));
 
+  const [savedRow] = await db
+    .select({ id: savedProperties.id })
+    .from(savedProperties)
+    .where(
+      and(
+        eq(savedProperties.userId, user.id),
+        eq(savedProperties.propertyId, listingId)
+      )
+    );
+
   const { ownerId: _ownerId, rejectionReason, ...listing } = row;
 
   return {
@@ -318,6 +329,7 @@ export async function getListing(clerkId: string, listingId: string) {
     // The rejection reason is only for the owner
     rejectionReason: isOwner ? rejectionReason : null,
     isOwner,
+    isSaved: Boolean(savedRow),
     images,
   };
 }
@@ -610,7 +622,16 @@ function priceFilter(value: unknown, label: string) {
   return n.toFixed(2);
 }
 
-export async function browseListings(query: Record<string, any>) {
+export async function browseListings(
+  clerkId: string,
+  query: Record<string, any>
+) {
+  const [viewer] = await db
+    .select({ id: users.id })
+    .from(users)
+    .where(eq(users.clerkId, clerkId));
+  if (!viewer) throw httpError(404, "User not found");
+  
   const conditions = [
     // Rejected listings are never shown, and rented ones leave the feed
     inArray(properties.verificationStatus, ["pending", "approved"]),
@@ -678,6 +699,7 @@ export async function browseListings(query: Record<string, any>) {
       neighbourhood: properties.neighbourhood,
       city: properties.city,
       verificationStatus: properties.verificationStatus,
+      availability: properties.availability,
     })
     .from(properties)
     .where(where)
@@ -706,10 +728,129 @@ export async function browseListings(query: Record<string, any>) {
       )
     );
 
+  const saved = await db
+    .select({ propertyId: savedProperties.propertyId })
+    .from(savedProperties)
+    .where(
+      and(
+        eq(savedProperties.userId, viewer.id),
+        inArray(
+          savedProperties.propertyId,
+          rows.map((r) => r.id)
+        )
+      )
+    );
+  const savedIds = new Set(saved.map((s) => s.propertyId));
+
   const items = rows.map((row) => ({
     ...row,
     coverImageUrl: covers.find((c) => c.propertyId === row.id)?.imageUrl ?? null,
+    isSaved: savedIds.has(row.id),
   }));
 
   return { items, total, page, pageSize };
+}
+
+async function getStudent(clerkId: string) {
+  const [user] = await db
+    .select()
+    .from(users)
+    .where(eq(users.clerkId, clerkId));
+
+  if (!user) throw httpError(404, "User not found");
+  if (user.role !== "student") {
+    throw httpError(403, "Only students can save listings");
+  }
+  return user;
+}
+
+export async function saveListing(clerkId: string, listingId: string) {
+  assertUuid(listingId);
+  const user = await getStudent(clerkId);
+
+  // Same visibility as browsing: rejected listings cannot be saved
+  const [property] = await db
+    .select({ id: properties.id })
+    .from(properties)
+    .where(
+      and(
+        eq(properties.id, listingId),
+        inArray(properties.verificationStatus, ["pending", "approved"])
+      )
+    );
+  if (!property) throw httpError(404, "Listing not found");
+
+  // Saving twice is harmless because of the unique index
+  await db
+    .insert(savedProperties)
+    .values({ userId: user.id, propertyId: property.id })
+    .onConflictDoNothing();
+
+  return { id: property.id, saved: true };
+}
+
+export async function unsaveListing(clerkId: string, listingId: string) {
+  assertUuid(listingId);
+  const user = await getStudent(clerkId);
+
+  await db
+    .delete(savedProperties)
+    .where(
+      and(
+        eq(savedProperties.userId, user.id),
+        eq(savedProperties.propertyId, listingId)
+      )
+    );
+
+  return { id: listingId, saved: false };
+}
+
+export async function listSavedListings(clerkId: string) {
+  const user = await getStudent(clerkId);
+
+  const rows = await db
+    .select({
+      id: properties.id,
+      title: properties.title,
+      type: properties.type,
+      price: properties.price,
+      neighbourhood: properties.neighbourhood,
+      city: properties.city,
+      verificationStatus: properties.verificationStatus,
+      availability: properties.availability,
+    })
+    .from(savedProperties)
+    .innerJoin(properties, eq(savedProperties.propertyId, properties.id))
+    .where(
+      and(
+        eq(savedProperties.userId, user.id),
+        inArray(properties.verificationStatus, ["pending", "approved"])
+      )
+    )
+    .orderBy(desc(savedProperties.createdAt))
+    .limit(100);
+
+  if (rows.length === 0) return [];
+
+  const covers = await db
+    .select({
+      propertyId: propertyImages.propertyId,
+      imageUrl: propertyImages.imageUrl,
+    })
+    .from(propertyImages)
+    .where(
+      and(
+        inArray(
+          propertyImages.propertyId,
+          rows.map((r) => r.id)
+        ),
+        eq(propertyImages.isPrimary, true)
+      )
+    );
+
+  return rows.map((row) => ({
+    ...row,
+    coverImageUrl: covers.find((c) => c.propertyId === row.id)?.imageUrl ?? null,
+    isSaved: true,
+  }));
 }

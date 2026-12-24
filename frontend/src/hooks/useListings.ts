@@ -8,7 +8,7 @@ import type {
   PendingListing,
   ReviewListingInput,
   MyListing, ApprovalStatus, UpdateListingInput,
-  ListingDetail, BrowseFilters, BrowseResponse
+  ListingDetail, BrowseFilters, BrowseResponse, BrowseListing
 } from "../types/listings";
 import { isAxiosError } from "axios";
 import { BROWSE_PAGE_SIZE } from "../config/listing";
@@ -212,5 +212,71 @@ export function useBrowseListings(filters: BrowseFilters) {
     },
     // Keep showing the current results while the next page or filter loads
     placeholderData: keepPreviousData,
+  });
+}
+
+export function useSavedListings() {
+  return useQuery({
+    queryKey: ["listings", "saved"],
+    queryFn: async () => {
+      const { data } = await api.get<BrowseListing[]>("/api/listings/saved");
+      return data;
+    },
+  });
+}
+
+export function useToggleSave() {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    // `saved` is the state the student wants, not the current one
+    mutationFn: async ({
+      listingId,
+      saved,
+    }: {
+      listingId: string;
+      saved: boolean;
+    }) => {
+      if (saved) {
+        await api.post(`/api/listings/${listingId}/save`);
+      } else {
+        await api.delete(`/api/listings/${listingId}/save`);
+      }
+      return { listingId, saved };
+    },
+    // Flip the heart straight away. A refetch after the request corrects it
+    // if the request failed.
+    onMutate: async ({ listingId, saved }) => {
+      await queryClient.cancelQueries({ queryKey: ["listings"] });
+
+      queryClient.setQueriesData<BrowseResponse>(
+        { queryKey: ["listings", "browse"] },
+        (old) =>
+          old && {
+            ...old,
+            items: old.items.map((item) =>
+              item.id === listingId ? { ...item, isSaved: saved } : item
+            ),
+          }
+      );
+
+      queryClient.setQueriesData<ListingDetail>(
+        { queryKey: ["listings", "detail", listingId] },
+        (old) => old && { ...old, isSaved: saved }
+      );
+
+      if (!saved) {
+        queryClient.setQueriesData<BrowseListing[]>(
+          { queryKey: ["listings", "saved"] },
+          (old) => old?.filter((item) => item.id !== listingId)
+        );
+      }
+    },
+    onError: (err) => {
+      toast.error(getErrorMessage(err, "Could not update saved listings"));
+    },
+    onSettled: () => {
+      queryClient.invalidateQueries({ queryKey: ["listings"] });
+    },
   });
 }

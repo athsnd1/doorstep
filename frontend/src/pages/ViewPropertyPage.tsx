@@ -8,9 +8,9 @@ import {
   BedDouble,
   MapPin,
   MessageCircle,
-  Phone,
+  Phone, Heart
 } from "lucide-react";
-import { useListing } from "../hooks/useListings";
+import { useListing, useToggleSave } from "../hooks/useListings";
 import PhotoGallery from "../components/listings/PhotoGallery";
 import ListingStatusBadge from "../components/listings/ListingStatusBadge";
 import {
@@ -40,6 +40,8 @@ export default function ViewPropertyPage() {
     error,
     refetch,
   } = useListing(listingId);
+
+  const { mutate: toggleSave } = useToggleSave();
 
   const role = user?.publicMetadata?.role;
   const goBack = () => navigate(`/dashboard/${role}/listings`);
@@ -150,14 +152,35 @@ export default function ViewPropertyPage() {
             </span>
           </div>
 
-          <div>
-            <h1 className="font-grotesk text-2xl font-bold text-ink">
-              {listing.title}
-            </h1>
-            <p className="mt-1 text-xl font-bold text-red">
-              {formatNaira(listing.price)}
-              <span className="text-sm font-medium">/year</span>
-            </p>
+          <div className="flex items-start justify-between gap-3">
+            <div>
+              <h1 className="font-grotesk text-2xl font-bold text-ink">
+                {listing.title}
+              </h1>
+              <p className="mt-1 text-xl font-bold text-red">
+                {formatNaira(listing.price)}
+                <span className="text-sm font-medium">/year</span>
+              </p>
+            </div>
+
+            {role === "student" && (
+              <button
+                type="button"
+                onClick={() =>
+                  toggleSave({ listingId: listing.id, saved: !listing.isSaved })
+                }
+                aria-label={
+                  listing.isSaved ? "Remove from saved listings" : "Save listing"
+                }
+                aria-pressed={listing.isSaved}
+                className="flex h-10 w-10 shrink-0 cursor-pointer items-center justify-center rounded-full border border-ink/15 bg-white text-red transition-all hover:scale-95"
+              >
+                <Heart
+                  size={20}
+                  fill={listing.isSaved ? "currentColor" : "none"}
+                />
+              </button>
+            )}
           </div>
 
           <div className={sectionClass}>

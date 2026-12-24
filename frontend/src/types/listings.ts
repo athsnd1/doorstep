@@ -148,6 +148,7 @@ export type ListingDetail = {
     isPrimary: boolean;
     sortOrder: number;
   }[];
+  isSaved: boolean;
 };
 
 export type BrowseListing = {
@@ -159,6 +160,8 @@ export type BrowseListing = {
   city: string;
   verificationStatus: ApprovalStatus;
   coverImageUrl: string | null;
+  availability: Availability;
+  isSaved: boolean;
 };
 
 export type BrowseResponse = {
