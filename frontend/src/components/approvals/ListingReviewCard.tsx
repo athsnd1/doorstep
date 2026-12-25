@@ -24,7 +24,7 @@ export default function ListingReviewCard({
     <button
       type="button"
       onClick={() => onSelect(listing.id)}
-      className={`flex w-full gap-3 rounded-2xl border bg-white p-3 text-left transition ${
+      className={`flex w-full gap-3 rounded-2xl border bg-white p-3 text-left transition cursor-pointer hover:bg-blush/15 ${
         isSelected ? "border-red" : "border-ink/15 hover:border-ink/30"
       }`}
     >

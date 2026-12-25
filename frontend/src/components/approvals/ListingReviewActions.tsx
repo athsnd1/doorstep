@@ -40,7 +40,7 @@ export default function ListingReviewActions({ listingId }: Props) {
             type="button"
             onClick={reject}
             disabled={isPending || !reason.trim()}
-            className="rounded-xl border-2 border-ink bg-red px-4 py-2 font-medium text-white shadow-pop disabled:opacity-50"
+            className="rounded-xl border-2 border-ink bg-red px-4 py-2 font-medium text-white shadow-pop disabled:opacity-50 cursor-pointer hover:scale-95 hover:shadow-none transition-all"
           >
             Confirm rejection
           </button>
@@ -48,7 +48,7 @@ export default function ListingReviewActions({ listingId }: Props) {
             type="button"
             onClick={() => setIsRejecting(false)}
             disabled={isPending}
-            className="rounded-xl border-2 border-ink bg-white px-4 py-2 font-medium text-ink shadow-pop"
+            className="rounded-xl border-2 border-ink bg-white px-4 py-2 font-medium text-ink shadow-pop cursor-pointer hover:scale-95 hover:shadow-none transition-all"
           >
             Cancel
           </button>
@@ -63,7 +63,7 @@ export default function ListingReviewActions({ listingId }: Props) {
         type="button"
         onClick={approve}
         disabled={isPending}
-        className="rounded-xl border-2 border-ink bg-red px-4 py-2 font-medium text-white shadow-pop disabled:opacity-50"
+        className="rounded-xl border-2 border-ink bg-red px-4 py-2 font-medium text-white shadow-pop disabled:opacity-50 cursor-pointer hover:scale-95 hover:shadow-none transition-all"
       >
         Approve
       </button>
@@ -71,7 +71,7 @@ export default function ListingReviewActions({ listingId }: Props) {
         type="button"
         onClick={() => setIsRejecting(true)}
         disabled={isPending}
-        className="rounded-xl border-2 border-ink bg-white px-4 py-2 font-medium text-ink shadow-pop disabled:opacity-50"
+        className="rounded-xl border-2 border-ink bg-white px-4 py-2 font-medium text-ink shadow-pop disabled:opacity-50 cursor-pointer hover:scale-95 hover:shadow-none transition-all"
       >
         Reject
       </button>

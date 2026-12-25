@@ -280,3 +280,100 @@ export function useToggleSave() {
     },
   });
 }
+
+export function useAddListingImages() {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: async ({
+      listingId,
+      files,
+    }: {
+      listingId: string;
+      files: File[];
+    }) => {
+      const form = new FormData();
+      for (const file of files) form.append("images", file);
+
+      const { data } = await api.post<{
+        id: string;
+        verificationStatus: ApprovalStatus;
+      }>(`/api/listings/${listingId}/images`, form);
+      return data;
+    },
+    onMutate: () => ({ toastId: toast.loading("Uploading photos...") }),
+    onSuccess: (_data, _vars, ctx) => {
+      toast.success("Photos added", { id: ctx?.toastId });
+    },
+    onError: (err, _vars, ctx) => {
+      toast.error(getErrorMessage(err, "Could not upload photos"), {
+        id: ctx?.toastId,
+      });
+    },
+    onSettled: () => {
+      queryClient.invalidateQueries({ queryKey: ["listings"] });
+    },
+  });
+}
+
+export function useRemoveListingImage() {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: async ({
+      listingId,
+      imageId,
+    }: {
+      listingId: string;
+      imageId: string;
+    }) => {
+      const { data } = await api.delete(
+        `/api/listings/${listingId}/images/${imageId}`
+      );
+      return data;
+    },
+    onMutate: () => ({ toastId: toast.loading("Removing photo...") }),
+    onSuccess: (_data, _vars, ctx) => {
+      toast.success("Photo removed", { id: ctx?.toastId });
+    },
+    onError: (err, _vars, ctx) => {
+      toast.error(getErrorMessage(err, "Could not remove photo"), {
+        id: ctx?.toastId,
+      });
+    },
+    onSettled: () => {
+      queryClient.invalidateQueries({ queryKey: ["listings"] });
+    },
+  });
+}
+
+export function useSetCoverImage() {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: async ({
+      listingId,
+      imageId,
+    }: {
+      listingId: string;
+      imageId: string;
+    }) => {
+      const { data } = await api.patch(
+        `/api/listings/${listingId}/images/${imageId}/cover`
+      );
+      return data;
+    },
+    onMutate: () => ({ toastId: toast.loading("Updating cover...") }),
+    onSuccess: (_data, _vars, ctx) => {
+      toast.success("Cover photo updated", { id: ctx?.toastId });
+    },
+    onError: (err, _vars, ctx) => {
+      toast.error(getErrorMessage(err, "Could not update the cover"), {
+        id: ctx?.toastId,
+      });
+    },
+    onSettled: () => {
+      queryClient.invalidateQueries({ queryKey: ["listings"] });
+    },
+  });
+}

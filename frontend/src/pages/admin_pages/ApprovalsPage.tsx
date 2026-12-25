@@ -2,13 +2,14 @@ import { useState } from "react";
 import { usePendingListings } from "@/hooks/useListings";
 import ListingReviewCard from "@/components/approvals/ListingReviewCard";
 import ListingReviewDetail from "@/components/approvals/ListingReviewDetail";
+import LoadingPage from "../LoadingPage";
 
 export default function ApprovalsPage() {
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const { data, isLoading, isError, refetch } = usePendingListings();
 
   if (isLoading) {
-    return <p className="p-6 text-ink/70">Loading listings...</p>;
+    return <LoadingPage />;
   }
 
   if (isError) {

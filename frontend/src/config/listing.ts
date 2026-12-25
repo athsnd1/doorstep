@@ -24,3 +24,7 @@ export const AVAILABILITY_LABELS: Record<Availability, string> = {
 };
 
 export const BROWSE_PAGE_SIZE = 12;
+
+export const MAX_LISTING_PHOTOS = 8;
+export const LISTING_PHOTO_MAX_SIZE = 5 * 1024 * 1024;
+export const LISTING_PHOTO_TYPES = ["image/jpeg", "image/png", "image/webp"];

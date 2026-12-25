@@ -24,6 +24,7 @@ import { AVAILABILITY_LABELS, PROPERTY_TYPE_LABELS } from "../config/listing";
 import { formatNaira } from "../lib/format";
 import type { ListingChanges, PropertyType } from "../types/listings";
 import LoadingPage from "./LoadingPage";
+import PhotoManager from "../components/listings/PhotoManager";
 
 const primaryButton =
   "cursor-pointer rounded-xl border-2 border-ink bg-red px-4 py-2 font-medium text-white shadow-pop transition-all hover:scale-95 hover:shadow-none";
@@ -165,7 +166,16 @@ export default function ViewPropertyPage() {
       )}
 
       <div className="lg:grid lg:grid-cols-[1.2fr_1fr] lg:items-start lg:gap-8">
-        <PhotoGallery images={listing.images} />
+        <div>
+          <PhotoGallery images={listing.images} />
+          {canEdit && (
+            <PhotoManager
+              listingId={listing.id}
+              status={listing.verificationStatus}
+              images={listing.images}
+            />
+          )}
+        </div>
 
         <div className="mt-5 space-y-4 lg:mt-0">
           <div className="flex flex-wrap items-center gap-2">
