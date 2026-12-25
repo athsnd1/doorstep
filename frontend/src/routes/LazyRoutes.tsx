@@ -20,6 +20,14 @@ export const VerifyIdentityPage = lazy(() => import("../pages/VerifyIdentityPage
 //landlord and agent listings applications page
 export const ListingsApplicationsPage = lazy(() => import("../pages/ListingsApplicationsPage"));
 
-export const CreatePropertyPage = lazy(() => import("../pages/CreatePropertyPage"));
+export const CreatePropertyPage = lazy(() => import("../pages/CreateListingPage"));
 export const StudentListingsPage = lazy(() => import("../pages/student_pages/StudentListingsPage"));
+
+export const ApprovalsPage = lazy(() => import("../pages/admin_pages/ApprovalsPage"));
+
+export const MyListingsPage = lazy(() => import("../pages/MyListingsPage"));
+
+export const ViewPropertyPage = lazy(() => import("../pages/ViewPropertyPage"));
+
+export const SavedListingsPage = lazy(() => import("../pages/student_pages/SavedListingsPage"));
 export const SupportPage = lazy(() => import("../pages/SupportPage"));

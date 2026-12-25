@@ -1,40 +1,118 @@
-import type { Listing } from '../data/listings'
+import { Link } from "react-router";
+import {
+  BadgeCheck,
+  Bath,
+  BedDouble,
+  Clock,
+  Heart,
+  MapPin,
+} from "lucide-react";
+import type { BrowseListing } from "../types/listings";
+import { AVAILABILITY_LABELS } from "../config/listing";
+import { formatNaira, timeAgo } from "../lib/format";
+import { useToggleSave } from "../hooks/useListings";
+import RatingBadge from "./listings/RatingBadge";
 
+type Props = {
+  listing: BrowseListing;
+  to: string;
+};
 
-function ListingCard({ listing, onClick, saved, onToggleSave }: { listing: Listing; onClick: () => void; saved: boolean; onToggleSave: () => void }) {
+export default function ListingCard({ listing, to }: Props) {
+  const { mutate } = useToggleSave();
+
+  const location = [listing.neighbourhood, listing.city]
+    .filter(Boolean)
+    .join(", ");
+
+  const bedrooms = listing.bedrooms ?? 0;
+  const bathrooms = listing.bathrooms ?? 0;
+
   return (
-    <article
-      onClick={onClick}
-      className="cursor-pointer overflow-hidden rounded-lg border-2 border-black bg-white shadow-[3px_3px_0_#000] transition hover:-translate-y-1"
-    >
-      <div className="relative h-48 bg-gray-200">
-        {listing.verified && (
-          <span className="absolute bottom-3 left-3 rounded-full bg-red-600 px-3 py-1 text-sm font-bold text-white">
-            ✓ Verified
-          </span>
-        )}
+    <div className="relative overflow-hidden rounded-2xl border border-ink/15 bg-white font-grotesk transition-all hover:-translate-y-0.5 hover:border-ink/30">
+      <Link to={to} className="block cursor-pointer">
+        <div className="relative">
+          {listing.coverImageUrl ? (
+            <img
+              src={listing.coverImageUrl}
+              alt=""
+              className="aspect-[4/3] w-full object-cover"
+            />
+          ) : (
+            <div className="aspect-[4/3] w-full bg-cream" />
+          )}
 
-        <button
-          onClick={(e) => {
-            e.stopPropagation()
-            onToggleSave()
-          }}
-          className="absolute right-3 top-3 h-9 w-9 rounded-full border border-black bg-white text-xl text-red-600"
-        >
-          {saved ? '♥' : '♡'}
-        </button>
-      </div>
+          {listing.availability !== "available" && (
+            <span className="absolute left-3 top-3 rounded-full bg-ink/80 px-2.5 py-1 text-xs font-medium text-white">
+              {AVAILABILITY_LABELS[listing.availability]}
+            </span>
+          )}
 
-      <div className="p-4">
-        <h3 className="text-lg font-bold">{listing.title}</h3>
-        <p className="text-sm">{listing.location}</p>
-        <p className="mt-2 text-xl font-bold text-red-600">
-          ₦{listing.price.toLocaleString()}
-          <span className="text-sm"> /year</span>
-        </p>
-      </div>
-    </article>
-  )
+          {listing.verificationStatus === "approved" && (
+            <span className="absolute bottom-3 left-3 flex items-center gap-1 rounded-full bg-blush px-2.5 py-1 text-xs font-medium text-red">
+              <BadgeCheck size={14} />
+              Verified
+            </span>
+          )}
+        </div>
+
+        <div className="p-4">
+          <h3 className="truncate text-base font-semibold text-ink">
+            {listing.title}
+          </h3>
+
+          {location && (
+            <p className="mt-1 flex items-center gap-1.5 text-sm text-ink/70">
+              <MapPin size={14} className="shrink-0" />
+              <span className="truncate">{location}</span>
+            </p>
+          )}
+
+          <div className="mt-2 flex items-center justify-between gap-3">
+            <p className="text-lg font-bold text-red">
+              {formatNaira(listing.price)}
+              <span className="text-xs font-medium text-ink/70"> / year</span>
+            </p>
+            <RatingBadge
+              value={listing.averageRating}
+              count={listing.reviewCount}
+            />
+          </div>
+
+          <div className="mt-3 flex items-center justify-between gap-3 border-t border-ink/10 pt-3 text-xs text-ink/70">
+            {bedrooms > 0 && (
+              <span className="flex items-center gap-1.5">
+                <BedDouble size={15} />
+                {bedrooms} {bedrooms === 1 ? "Bed" : "Beds"}
+              </span>
+            )}
+            {bathrooms > 0 && (
+              <span className="flex items-center gap-1.5">
+                <Bath size={15} />
+                {bathrooms} {bathrooms === 1 ? "Bath" : "Baths"}
+              </span>
+            )}
+            <span className="flex items-center gap-1.5">
+              <Clock size={15} />
+              {timeAgo(listing.createdAt)}
+            </span>
+          </div>
+        </div>
+      </Link>
+
+      <button
+        type="button"
+        onClick={() =>
+          mutate({ listingId: listing.id, saved: !listing.isSaved })
+        }
+        aria-label={
+          listing.isSaved ? "Remove from saved listings" : "Save listing"
+        }
+        aria-pressed={listing.isSaved}
+        className="absolute right-3 top-3 flex h-9 w-9 cursor-pointer items-center justify-center rounded-full border border-ink/15 bg-white text-red transition-all hover:scale-95"
+      >
+        <Heart size={18} fill={listing.isSaved ? "currentColor" : "none"} />
+      </button>
+    </div>
+  );
 }
-
-export default ListingCard

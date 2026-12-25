@@ -2,13 +2,14 @@ import { useState } from "react";
 import { usePendingApplications } from "@/hooks/useVerification";
 import ApplicationCard from "@/components/verification/ApplicationCard";
 import ApplicationDetail from "@/components/verification/ApplicationDetail";
+import LoadingPage from "../LoadingPage";
 
 export default function VerificationPage() {
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const { data, isLoading, isError, refetch } = usePendingApplications();
 
   if (isLoading) {
-    return <p className="p-6 text-ink/70">Loading applications...</p>;
+    return <LoadingPage />;
   }
 
   if (isError) {
@@ -18,7 +19,7 @@ export default function VerificationPage() {
         <button
           type="button"
           onClick={() => refetch()}
-          className="mt-3 rounded-xl border-2 border-ink bg-red px-4 py-2 font-medium text-white shadow-pop"
+          className="mt-3 rounded-xl border-2 border-ink bg-red px-4 py-2 font-medium text-white shadow-pop cursor-pointer hover:scale-95 hover:shadow-none transition-all"
         >
           Try again
         </button>

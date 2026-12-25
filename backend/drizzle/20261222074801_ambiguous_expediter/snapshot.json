@@ -1,0 +1,338 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "bc6c7c52-52a0-4938-a73b-06a9efbe55bd",
+  "prevIds": [
+    "068ccf21-ddc9-4590-9b54-2db63fd30ecf"
+  ],
+  "footprints": [
+    {
+      "statementType": "alter_enum",
+      "statementTarget": [
+        "enum",
+        "public",
+        "property_type"
+      ],
+      "writes": [
+        "s|enum|public.property_type"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "properties",
+        "contact_phone"
+      ],
+      "writes": [
+        "s|col|public.properties.contact_phone",
+        "n|col|public.properties.contact_phone",
+        "e|col|public.properties.contact_phone"
+      ],
+      "reads": [
+        "n|tbl|public.properties",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "properties",
+        "amenities"
+      ],
+      "writes": [
+        "s|col|public.properties.amenities",
+        "n|col|public.properties.amenities",
+        "e|col|public.properties.amenities"
+      ],
+      "reads": [
+        "n|tbl|public.properties",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "properties",
+        "rejection_reason"
+      ],
+      "writes": [
+        "s|col|public.properties.rejection_reason",
+        "n|col|public.properties.rejection_reason",
+        "e|col|public.properties.rejection_reason"
+      ],
+      "reads": [
+        "n|tbl|public.properties",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "properties",
+        "reviewed_by"
+      ],
+      "writes": [
+        "s|col|public.properties.reviewed_by",
+        "n|col|public.properties.reviewed_by",
+        "e|col|public.properties.reviewed_by"
+      ],
+      "reads": [
+        "n|tbl|public.properties",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "properties",
+        "reviewed_at"
+      ],
+      "writes": [
+        "s|col|public.properties.reviewed_at",
+        "n|col|public.properties.reviewed_at",
+        "e|col|public.properties.reviewed_at"
+      ],
+      "reads": [
+        "n|tbl|public.properties",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "property_images",
+        "storage_key"
+      ],
+      "writes": [
+        "s|col|public.property_images.storage_key",
+        "n|col|public.property_images.storage_key",
+        "e|col|public.property_images.storage_key"
+      ],
+      "reads": [
+        "n|tbl|public.property_images",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "alter_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "properties",
+        "latitude"
+      ],
+      "writes": [
+        "s|colprop|public.properties.latitude.notNull"
+      ],
+      "reads": [
+        "n|tbl|public.properties",
+        "n|sch|public",
+        "n|col|public.properties.latitude"
+      ],
+      "sqlHash": "a688373199d5bf74"
+    },
+    {
+      "statementType": "alter_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "properties",
+        "longitude"
+      ],
+      "writes": [
+        "s|colprop|public.properties.longitude.notNull"
+      ],
+      "reads": [
+        "n|tbl|public.properties",
+        "n|sch|public",
+        "n|col|public.properties.longitude"
+      ],
+      "sqlHash": "11810da287e27434"
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "properties"
+      ],
+      "writes": [
+        "s|fk|public.properties.properties_reviewed_by_users_id_fkey",
+        "n|fk|public.properties.properties_reviewed_by_users_id_fkey",
+        "e|fk|public.properties.properties_reviewed_by_users_id_fkey",
+        "n|con|public.properties.properties_reviewed_by_users_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.properties",
+        "n|sch|public",
+        "n|tbl|public.users",
+        "n|sch|public",
+        "n|col|public.properties.reviewed_by",
+        "n|col|public.users.id",
+        "e|uniqueness|public.users.id"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "properties",
+        "name": "contact_phone",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "properties",
+        "name": "amenities",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 1,
+        "default": "'{}'",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "properties",
+        "name": "rejection_reason",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "properties",
+        "name": "reviewed_by",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "properties",
+        "name": "reviewed_at",
+        "type": "timestamp",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "property_images",
+        "name": "storage_key",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "properties",
+        "name": "properties_reviewed_by_users_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "reviewed_by"
+        ],
+        "schemaTo": "public",
+        "tableTo": "users",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "alter",
+      "key": "enums\u0000[\"public\",\"property_type\"]",
+      "set": {
+        "values": [
+          "self_contain",
+          "one_bedroom",
+          "two_bedroom",
+          "three_bedroom",
+          "shared_room",
+          "hostel"
+        ]
+      }
+    },
+    {
+      "op": "alter",
+      "key": "columns\u0000[\"public\",\"properties\",\"latitude\"]",
+      "set": {
+        "notNull": false
+      }
+    },
+    {
+      "op": "alter",
+      "key": "columns\u0000[\"public\",\"properties\",\"longitude\"]",
+      "set": {
+        "notNull": false
+      }
+    }
+  ]
+}

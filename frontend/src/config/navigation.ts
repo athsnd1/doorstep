@@ -1,8 +1,7 @@
-import {
+import { type LucideIcon,
   LayoutDashboard, Home, Heart, Users, UserSearch, Briefcase,
   MessageSquare, CalendarDays, Star, Bell, User, Settings, HelpCircle,
-  BadgeCheck, ShieldCheck, ClipboardCheck, Building2, Flag, Inbox,
-  type LucideIcon,
+  BadgeCheck, ShieldCheck, ClipboardCheck, Building2, Flag, Inbox, Plus,
 } from 'lucide-react';
 
 export type Role = 'admin' | 'student' | 'agent' | 'landlord';
@@ -51,6 +50,7 @@ export const navigation: Record<Role, NavItem[]> = {
   agent: [
     { key: 'dashboard', label: 'Dashboard', path: '/dashboard/agent', icon: LayoutDashboard, tab: true },
     { key: 'listings', label: 'My Listings', short: 'Listings', path: '/dashboard/agent/listings', icon: Home, tab: true },
+    { key: 'create-listing', label: 'Create Listing', short: 'Create', path: '/dashboard/agent/create-listing', icon: Plus },
     { key: 'applications', label: 'Applications', path: '/dashboard/agent/applications', icon: ClipboardCheck },
     { key: 'verification', label: 'Verification', short: 'Verify', path: '/dashboard/agent/verify-identity', icon: ShieldCheck },
     // { key: 'messages', label: 'Messages', path: '/dashboard/agent/messages', icon: MessageSquare, tab: true },
@@ -62,7 +62,8 @@ export const navigation: Record<Role, NavItem[]> = {
   ],
   landlord: [
     { key: 'dashboard', label: 'Dashboard', path: '/dashboard/landlord', icon: LayoutDashboard, tab: true },
-    { key: 'properties', label: 'My Properties', short: 'Properties', path: '/dashboard/landlord/properties', icon: Building2, tab: true },
+    { key: 'listings', label: 'My Listings', short: 'Listings', path: '/dashboard/landlord/listings', icon: Building2, tab: true },
+    { key: 'create-listing', label: 'Create Listing', short: 'Create', path: '/dashboard/landlord/create-listing', icon: Plus },
     { key: 'verification', label: 'Verification', short: 'Verify', path: '/dashboard/landlord/verify-identity', icon: ShieldCheck },
     { key: 'applications', label: 'Applications', path: '/dashboard/landlord/applications', icon: ClipboardCheck },
     // { key: 'inquiries', label: 'Inquiries', path: '/dashboard/landlord/inquiries', icon: Inbox, tab: true },

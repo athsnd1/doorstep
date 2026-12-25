@@ -37,6 +37,7 @@ export const propertyTypeEnum = pgEnum("property_type", [
   "two_bedroom",
   "three_bedroom",
   "shared_room",
+  "hostel",
 ]);
 
 export const listingPurposeEnum = pgEnum("listing_purpose", [
@@ -234,8 +235,18 @@ export const properties = pgTable("properties", {
   city: text("city").notNull(),
   neighbourhood: text("neighbourhood"),
 
-  latitude: doublePrecision("latitude").notNull(),
-  longitude: doublePrecision("longitude").notNull(),
+  // Optional for now: a map pin will be added later
+  latitude: doublePrecision("latitude"),
+  longitude: doublePrecision("longitude"),
+
+  // The number students call. Prefilled from the owner's phone in the form.
+  contactPhone: text("contact_phone").notNull(),
+
+  // wifi, ac, water_supply, power_backup
+  amenities: text("amenities")
+    .array()
+    .notNull()
+    .default(sql`'{}'::text[]`),
 
   availability: propertyAvailabilityEnum("availability")
     .notNull()
@@ -244,6 +255,10 @@ export const properties = pgTable("properties", {
   verificationStatus: verificationStatusEnum("verification_status")
     .notNull()
     .default("pending"),
+
+  rejectionReason: text("rejection_reason"),
+  reviewedBy: uuid("reviewed_by").references(() => users.id),
+  reviewedAt: timestamp("reviewed_at"),
 
   createdAt: timestamp("created_at")
     .defaultNow()
@@ -267,6 +282,8 @@ export const propertyImages = pgTable("property_images", {
     .references(() => properties.id, { onDelete: "cascade" }),
 
   imageUrl: text("image_url").notNull(),
+
+  storageKey: text("storage_key").notNull(),
 
   isPrimary: boolean("is_primary")
     .notNull()

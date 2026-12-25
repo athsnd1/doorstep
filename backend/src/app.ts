@@ -6,6 +6,7 @@ import roleRoutes from "./routes/role.route.js";
 import webhookRoutes from "./routes/webhook.routes.js";
 import verificationRoutes from "./routes/verification.routes.js";
 import userRoutes from "./routes/users.routes.js";
+import listingsRoutes from "./routes/listings.routes.js";
 
 dotenv.config();
 
@@ -29,5 +30,6 @@ app.get("/health", (_req, res) => {
 app.use("/api/users", roleRoutes);
 app.use("/api/verification", verificationRoutes);
 app.use("/api/users", userRoutes);
+app.use("/api/listings", listingsRoutes);
 
 export default app;

@@ -1,0 +1,25 @@
+export type Review = {
+  id: string;
+  rating: number;
+  comment: string | null;
+  createdAt: string;
+  updatedAt: string;
+  reviewer: string;
+  isMine: boolean;
+};
+
+export type RatingSummary = {
+  average: number;
+  count: number;
+};
+
+export type ReviewsResponse = {
+  summary: RatingSummary;
+  reviews: Review[];
+};
+
+export type SaveReviewInput = {
+  listingId: string;
+  rating: number;
+  comment: string;
+};

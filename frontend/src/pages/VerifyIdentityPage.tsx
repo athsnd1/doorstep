@@ -8,6 +8,7 @@ import DocumentPicker from "../components/verification/DocumentPicker";
 import type { DocumentDraft } from "../types/verification";
 import { useMyProfile } from "../hooks/useProfile";
 import VerificationSummary from "../components/verification/VerificationSummary";
+import LoadingPage from "./LoadingPage";
 
 const inputClass =
   "w-full rounded-xl border border-ink/20 bg-white p-3 text-sm text-ink outline-none focus:border-red";
@@ -35,7 +36,7 @@ export default function VerifyIdentityPage() {
   const phoneValue = phone ?? profile?.phone ?? "";
 
   if (!isLoaded || statusLoading) {
-    return <p className="p-6 text-ink/70">Loading...</p>;
+    return <LoadingPage />;
   }
 
   const role = user?.publicMetadata?.role;
