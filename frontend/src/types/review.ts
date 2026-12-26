@@ -23,3 +23,16 @@ export type SaveReviewInput = {
   rating: number;
   comment: string;
 };
+
+export type ReviewWithListing = {
+  id: string;
+  rating: number;
+  comment: string | null;
+  createdAt: string;
+  updatedAt: string;
+  listingId: string;
+  listingTitle: string;
+  reviewerFirstName: string | null;
+  reviewerLastName: string | null;
+  reviewerImageUrl: string | null;
+};

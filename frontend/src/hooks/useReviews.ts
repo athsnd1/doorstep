@@ -38,6 +38,7 @@ export function useSaveReview() {
     },
     onSettled: () => {
       queryClient.invalidateQueries({ queryKey: ["listings"] });
+      queryClient.invalidateQueries({ queryKey: ["all-reviews"] });
     },
   });
 }
@@ -61,6 +62,7 @@ export function useDeleteReview() {
     },
     onSettled: () => {
       queryClient.invalidateQueries({ queryKey: ["listings"] });
+      queryClient.invalidateQueries({ queryKey: ["all-reviews"] });
     },
   });
 }

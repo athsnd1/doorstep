@@ -179,3 +179,44 @@ export async function deleteReview(clerkId: string, listingId: string) {
 
   return { id: listingId, deleted: true };
 }
+
+export async function listAllReviews(clerkId: string) {
+  const [user] = await db
+    .select({ id: users.id, role: users.role })
+    .from(users)
+    .where(eq(users.clerkId, clerkId))
+    .limit(1);
+
+  if (!user) {
+    throw Object.assign(new Error("User not found"), { status: 404 });
+  }
+
+  if (user.role !== "student" && user.role !== "agent" && user.role !== "landlord") {
+    throw Object.assign(new Error("Forbidden"), { status: 403 });
+  }
+
+  // Students see what they wrote; owners see what their listings received
+  const filter =
+    user.role === "student"
+      ? eq(reviews.userId, user.id)
+      : eq(properties.ownerId, user.id);
+
+  return db
+    .select({
+      id: reviews.id,
+      rating: reviews.rating,
+      comment: reviews.comment,
+      createdAt: reviews.createdAt,
+      updatedAt: reviews.updatedAt,
+      listingId: properties.id,
+      listingTitle: properties.title,
+      reviewerFirstName: users.firstName,
+      reviewerLastName: users.lastName,
+      reviewerImageUrl: users.imageUrl,
+    })
+    .from(reviews)
+    .innerJoin(properties, eq(reviews.propertyId, properties.id))
+    .innerJoin(users, eq(reviews.userId, users.id))
+    .where(filter)
+    .orderBy(desc(reviews.createdAt));
+}

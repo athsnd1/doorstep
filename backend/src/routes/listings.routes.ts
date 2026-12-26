@@ -17,6 +17,7 @@ import {
   deleteReviewHandler,
   getReviewsHandler,
   saveReviewHandler,
+  getAllReviewsHandler,
 } from "../controllers/reviews.controller.js";
 
 const router = Router();
@@ -32,9 +33,12 @@ router.post("/", handleUpload, createListingHandler);
 router.get("/", browseListingsHandler);
 router.get("/mine", getMyListings);
 router.get("/saved", getSavedListingsHandler);
+router.get("/reviews/all", getAllReviewsHandler)
+
 // Admins only
 router.get("/admin/pending", requireAdmin, getPendingListings);
 router.patch("/admin/:listingId/review", requireAdmin, reviewListingHandler);
+
 router.get("/:listingId", getListingHandler);
 router.patch("/:listingId", updateListingHandler);
 router.delete("/:listingId", deleteListingHandler);

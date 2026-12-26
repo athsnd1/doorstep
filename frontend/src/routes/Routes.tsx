@@ -13,7 +13,7 @@ import {
   VerifyIdentityPage, ApprovalsPage,
   CreatePropertyPage, ListingsApplicationsPage,
   MyListingsPage, ViewPropertyPage,
-  SavedListingsPage, SupportPage
+  SavedListingsPage, SupportPage, ReportsPage
 } from './LazyRoutes';
 import ChooseRolePage from '@/pages/ChooseRolePage';
 
@@ -88,7 +88,7 @@ export default function AppRoutes() {
             <Route path="notifications" element={<NotifsPage />} />
             <Route path="verification" element={<VerificationPage />} />
             <Route path="approvals" element={<ApprovalsPage />} />
-            
+            <Route path="reports" element={<ReportsPage />} />
             {/* real admin pages go here, above the catch-all */}
             <Route path="*" element={<NotFoundPage />} />
           </Route>

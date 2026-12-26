@@ -31,3 +31,5 @@ export const ViewPropertyPage = lazy(() => import("../pages/ViewPropertyPage"));
 
 export const SavedListingsPage = lazy(() => import("../pages/student_pages/SavedListingsPage"));
 export const SupportPage = lazy(() => import("../pages/SupportPage"));
+
+export const ReportsPage = lazy(() => import("../pages/admin_pages/ReportsPage"));

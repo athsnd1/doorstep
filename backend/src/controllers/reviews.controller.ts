@@ -3,7 +3,7 @@ import { getAuth } from "@clerk/express";
 import {
   deleteReview,
   listReviews,
-  saveReview,
+  saveReview, listAllReviews
 } from "../services/reviews.service.js";
 
 function handleError(res: Response, err: any) {
@@ -46,6 +46,17 @@ export async function deleteReviewHandler(req: Request, res: Response) {
     return res.json(
       await deleteReview(userId, req.params.listingId as string)
     );
+  } catch (err) {
+    return handleError(res, err);
+  }
+}
+
+export async function getAllReviewsHandler(req: Request, res: Response) {
+  const { userId } = getAuth(req);
+  if (!userId) return res.status(401).json({ message: "Unauthorized" });
+
+  try {
+    return res.json(await listAllReviews(userId));
   } catch (err) {
     return handleError(res, err);
   }

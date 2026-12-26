@@ -359,6 +359,39 @@ export const savedProperties = pgTable(
   ]
 );
 
+// --------------------
+// SUPPORT TICKETS
+// --------------------
+
+export const supportTicketStatusEnum = pgEnum("support_ticket_status", [
+  "open",
+  "in_progress",
+  "resolved",
+]);
+
+export const supportTickets = pgTable("support_tickets", {
+  id: uuid("id").defaultRandom().primaryKey(),
+
+  userId: uuid("user_id")
+    .notNull()
+    .references(() => users.id, { onDelete: "cascade" }),
+
+  title: text("title").notNull(),
+  description: text("description").notNull(),
+
+  status: supportTicketStatusEnum("status")
+    .notNull()
+    .default("open"),
+
+  createdAt: timestamp("created_at")
+    .defaultNow()
+    .notNull(),
+
+  updatedAt: timestamp("updated_at")
+    .defaultNow()
+    .notNull()
+    .$onUpdate(() => new Date()),
+});
 
 // --------------------
 // TYPES
@@ -387,3 +420,6 @@ export type NewVerificationDocument = typeof verificationDocuments.$inferInsert;
 
 export type VerificationAuditLog = typeof verificationAuditLogs.$inferSelect;
 export type NewVerificationAuditLog = typeof verificationAuditLogs.$inferInsert;
+
+export type SupportTicket = typeof supportTickets.$inferSelect;
+export type NewSupportTicket = typeof supportTickets.$inferInsert;
