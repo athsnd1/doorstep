@@ -9,11 +9,12 @@ import {
   removeListingImage,
   setCoverImage,
   updateListing, browseListings,
-  saveListing, unsaveListing, listSavedListings
+  saveListing, unsaveListing, listSavedListings,
+  listAllListings, adminDeleteListing
 } from "../services/listings.service.js";
 import {
   listPendingListings,
-  reviewListing,
+  reviewListing, changeListingStatus
 } from "../services/admin-listings.service.js";
 
 export async function createListingHandler(req: Request, res: Response) {
@@ -210,6 +211,37 @@ export async function unsaveListingHandler(req: Request, res: Response) {
   try {
     return res.json(
       await unsaveListing(userId, req.params.listingId as string)
+    );
+  } catch (err) {
+    return handleError(res, err);
+  }
+}
+
+export async function getAllListingsHandler(_req: Request, res: Response) {
+  try {
+    return res.json(await listAllListings());
+  } catch (err) {
+    return handleError(res, err);
+  }
+}
+
+export async function adminDeleteListingHandler(req: Request, res: Response) {
+  try {
+    return res.json(await adminDeleteListing(req.params.listingId as string));
+  } catch (err) {
+    return handleError(res, err);
+  }
+}
+
+export async function changeListingStatusHandler(req: Request, res: Response) {
+  try {
+    return res.json(
+      await changeListingStatus(
+        req.params.listingId as string,
+        res.locals.adminId,
+        req.body?.decision,
+        req.body?.rejectionReason
+      )
     );
   } catch (err) {
     return handleError(res, err);

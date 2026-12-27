@@ -186,3 +186,18 @@ export type BrowseFilters = {
   amenities: Amenity[];
   page: number;
 };
+
+export type AdminListing = {
+  id: string;
+  title: string;
+  type: string;
+  price: string;
+  neighbourhood: string | null;
+  city: string;
+  verificationStatus: "pending" | "approved" | "rejected";
+  availability: string;
+  createdAt: string;
+  ownerFirstName: string | null;
+  ownerLastName: string | null;
+  coverImageUrl: string | null;
+};

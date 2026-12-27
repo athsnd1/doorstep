@@ -31,7 +31,7 @@ export const navigation: Record<Role, NavItem[]> = {
     { key: 'approvals', label: 'Listing Approvals', short: 'Approvals', path: '/dashboard/admin/approvals', icon: ClipboardCheck, tab: true },
     { key: 'listings', label: 'All Listings', path: '/dashboard/admin/listings', icon: Building2 },
     { key: 'reports', label: 'Reports & Complaints', short: 'Reports', path: '/dashboard/admin/reports', icon: Flag, tab: true },
-    { key: 'settings', label: 'Settings', path: '/dashboard/admin/settings', icon: Settings },
+    // { key: 'settings', label: 'Settings', path: '/dashboard/admin/settings', icon: Settings },
   ],
   student: [
     { key: 'dashboard', label: 'Dashboard', path: '/dashboard/student', icon: LayoutDashboard, tab: true },

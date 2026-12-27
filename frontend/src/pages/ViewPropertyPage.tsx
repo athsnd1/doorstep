@@ -25,6 +25,7 @@ import { formatNaira } from "../lib/format";
 import type { ListingChanges, PropertyType } from "../types/listings";
 import LoadingPage from "./LoadingPage";
 import PhotoManager from "../components/listings/PhotoManager";
+import AdminListingActions from "../components/listings/AdminListingActions";
 
 const primaryButton =
   "cursor-pointer rounded-xl border-2 border-ink bg-red px-4 py-2 font-medium text-white shadow-pop transition-all hover:scale-95 hover:shadow-none";
@@ -88,6 +89,14 @@ export default function ViewPropertyPage() {
             <button type="button" onClick={goBack} className={secondaryButton}>
               Back to listings
             </button>
+
+            {role === "admin" && (
+              <AdminListingActions
+                listingId={listing.id}
+                status={listing.verificationStatus}
+                rejectionReason={listing.rejectionReason}
+              />
+            )}
           </div>
         </div>
       </div>
@@ -132,12 +141,21 @@ export default function ViewPropertyPage() {
         Back to listings
       </button>
 
+      {role === "admin" && (
+        <AdminListingActions
+          listingId={listing.id}
+          status={listing.verificationStatus}
+          rejectionReason={listing.rejectionReason}
+        />
+      )}
+
       {canEdit && listing.verificationStatus === "pending" && (
         <div className="mb-5 rounded-2xl border border-ink/15 bg-blush p-4 text-sm text-ink">
           <p className="font-semibold">This listing is under review</p>
           <p className="mt-1 text-ink/70">
-            Students can already see it, but it will not have the Verified badge
-            until an admin approves it.
+            {listing.rejectionReason
+              ? "Students cannot see it until an admin approves your changes."
+              : "Students can already see it, but it will not have the Verified badge until an admin approves it."}
           </p>
         </div>
       )}
