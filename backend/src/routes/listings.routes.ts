@@ -11,7 +11,8 @@ import {
   getMyListings, getListingHandler, updateListingHandler,
   deleteListingHandler, addListingImagesHandler, removeListingImageHandler,
   setCoverImageHandler, browseListingsHandler, getSavedListingsHandler,
-  saveListingHandler, unsaveListingHandler
+  saveListingHandler, unsaveListingHandler, getAllListingsHandler,
+  adminDeleteListingHandler, changeListingStatusHandler
 } from "../controllers/listings.controller.js";
 import {
   deleteReviewHandler,
@@ -38,6 +39,9 @@ router.get("/reviews/all", getAllReviewsHandler)
 // Admins only
 router.get("/admin/pending", requireAdmin, getPendingListings);
 router.patch("/admin/:listingId/review", requireAdmin, reviewListingHandler);
+router.patch("/admin/:listingId/status", requireAdmin, changeListingStatusHandler);
+router.get("/admin/all", requireAdmin, getAllListingsHandler);
+router.delete("/admin/:listingId", requireAdmin, adminDeleteListingHandler);
 
 router.get("/:listingId", getListingHandler);
 router.patch("/:listingId", updateListingHandler);

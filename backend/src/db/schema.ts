@@ -77,6 +77,8 @@ export const users = pgTable("users", {
     .notNull()
     .default("not_required"),
 
+  isSuspended: boolean("is_suspended").notNull().default(false),
+
   createdAt: timestamp("created_at")
     .defaultNow()
     .notNull(),

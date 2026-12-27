@@ -117,3 +117,47 @@ export async function reviewListing(
 
   return updated;
 }
+
+export async function changeListingStatus(
+  listingId: string,
+  adminId: string,
+  decision: unknown,
+  rejectionReason?: unknown
+) {
+  assertUuid(listingId);
+
+  if (decision !== "approved" && decision !== "rejected") {
+    throw httpError(400, "Decision must be approved or rejected");
+  }
+
+  const reason =
+    typeof rejectionReason === "string" ? rejectionReason.trim() : "";
+  if (decision === "rejected" && (!reason || reason.length > 500)) {
+    throw httpError(400, "Give a reason of 500 characters or fewer");
+  }
+
+  // Revoke works on approved listings, restore works on rejected ones
+  const from = decision === "rejected" ? "approved" : "rejected";
+
+  const [updated] = await db
+    .update(properties)
+    .set({
+      verificationStatus: decision,
+      rejectionReason: decision === "rejected" ? reason : null,
+      reviewedBy: adminId,
+      reviewedAt: new Date(),
+    })
+    .where(
+      and(eq(properties.id, listingId), eq(properties.verificationStatus, from))
+    )
+    .returning({
+      id: properties.id,
+      verificationStatus: properties.verificationStatus,
+    });
+
+  if (!updated) {
+    throw httpError(409, "Listing status has changed. Refresh and try again");
+  }
+
+  return updated;
+}

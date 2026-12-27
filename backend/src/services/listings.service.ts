@@ -10,7 +10,7 @@ import {
   inArray,
   lte,
   or,
-  sql,
+  sql, isNull
 } from "drizzle-orm";
 import { assertUuid } from "./admin-verification.service.js";
 import { db } from "../db/index.js";
@@ -24,6 +24,7 @@ import {
 import { normalizeNigerianPhone } from "./users.service.js";
 import { uploadListingImage, deleteListingImages } from "./storage.service.js";
 import { getRatingSummaries } from "./reviews.service.js";
+import { visibleToStudents } from "./listing-visibility.js";
 
 type PropertyType = (typeof propertyTypeEnum.enumValues)[number];
 
@@ -246,10 +247,14 @@ export async function listMyListings(clerkId: string) {
       )
     );
 
+  const ratings = await getRatingSummaries(listings.map((l) => l.id));
+  
   return listings.map((listing) => ({
     ...listing,
     coverImageUrl:
       covers.find((c) => c.propertyId === listing.id)?.imageUrl ?? null,
+    averageRating: ratings.get(listing.id)?.average ?? null,
+    reviewCount: ratings.get(listing.id)?.count ?? 0,
   }));
 }
 
@@ -266,6 +271,7 @@ export async function getListing(clerkId: string, listingId: string) {
     .select({
       id: properties.id,
       ownerId: properties.ownerId,
+      ownerSuspended: users.isSuspended,
       title: properties.title,
       description: properties.description,
       type: properties.type,
@@ -295,10 +301,12 @@ export async function getListing(clerkId: string, listingId: string) {
   const isOwner = row?.ownerId === user.id;
 
   // Rejected listings are only visible to their owner and to admins
-  if (
-    !row ||
-    (row.verificationStatus === "rejected" && !isOwner && user.role !== "admin")
-  ) {
+  const hidden =
+    row?.ownerSuspended ||
+    row?.verificationStatus === "rejected" ||
+    (row?.verificationStatus === "pending" && row.rejectionReason !== null);
+  
+  if (!row || (hidden && !isOwner && user.role !== "admin")) {
     throw httpError(404, "Listing not found");
   }
 
@@ -325,12 +333,12 @@ export async function getListing(clerkId: string, listingId: string) {
 
   const rating = (await getRatingSummaries([listingId])).get(listingId);
 
-  const { ownerId: _ownerId, rejectionReason, ...listing } = row;
+  const { ownerId: _ownerId, ownerSuspended: _suspended, rejectionReason, ...listing } = row;
 
   return {
     ...listing,
-    // The rejection reason is only for the owner
-    rejectionReason: isOwner ? rejectionReason : null,
+    // The rejection reason is only for the owner and admins
+    rejectionReason: isOwner || user.role === "admin" ? rejectionReason : null,
     isOwner,
     isSaved: Boolean(savedRow),
     averageRating: rating?.average ?? null,
@@ -410,7 +418,6 @@ export async function updateListing(
   // Changing what the admin looked at sends the listing back for review
   if (contentChanged && property.verificationStatus !== "pending") {
     changes.verificationStatus = "pending";
-    changes.rejectionReason = null;
     changes.reviewedBy = null;
     changes.reviewedAt = null;
   }
@@ -429,7 +436,6 @@ export async function updateListing(
 
 const SEND_BACK_FOR_REVIEW = {
   verificationStatus: "pending",
-  rejectionReason: null,
   reviewedBy: null,
   reviewedAt: null,
 } as const;
@@ -639,7 +645,7 @@ export async function browseListings(
   
   const conditions = [
     // Rejected listings are never shown, and rented ones leave the feed
-    inArray(properties.verificationStatus, ["pending", "approved"]),
+    visibleToStudents,
     eq(properties.availability, "available"),
   ];
 
@@ -779,14 +785,14 @@ export async function saveListing(clerkId: string, listingId: string) {
   assertUuid(listingId);
   const user = await getStudent(clerkId);
 
-  // Same visibility as browsing: rejected listings cannot be saved
+  // Same visibility as browsing: hidden listings cannot be saved
   const [property] = await db
     .select({ id: properties.id })
     .from(properties)
     .where(
       and(
         eq(properties.id, listingId),
-        inArray(properties.verificationStatus, ["pending", "approved"])
+        visibleToStudents
       )
     );
   if (!property) throw httpError(404, "Listing not found");
@@ -838,7 +844,7 @@ export async function listSavedListings(clerkId: string) {
     .where(
       and(
         eq(savedProperties.userId, user.id),
-        inArray(properties.verificationStatus, ["pending", "approved"])
+        visibleToStudents
       )
     )
     .orderBy(desc(savedProperties.createdAt))
@@ -871,4 +877,58 @@ export async function listSavedListings(clerkId: string) {
     averageRating: ratings.get(row.id)?.average ?? null,
     reviewCount: ratings.get(row.id)?.count ?? 0,
   }));
+}
+
+export async function listAllListings() {
+  const rows = await db
+    .select({
+      id: properties.id,
+      title: properties.title,
+      type: properties.type,
+      price: properties.price,
+      neighbourhood: properties.neighbourhood,
+      city: properties.city,
+      verificationStatus: properties.verificationStatus,
+      availability: properties.availability,
+      createdAt: properties.createdAt,
+      ownerFirstName: users.firstName,
+      ownerLastName: users.lastName,
+      coverImageUrl: propertyImages.imageUrl,
+    })
+    .from(properties)
+    .innerJoin(users, eq(properties.ownerId, users.id))
+    .leftJoin(
+      propertyImages,
+      and(
+        eq(propertyImages.propertyId, properties.id),
+        eq(propertyImages.isPrimary, true)
+      )
+    )
+    .orderBy(desc(properties.createdAt));
+
+  return rows;
+}
+
+export async function adminDeleteListing(listingId: string) {
+  assertUuid(listingId);
+
+  const images = await db
+    .select({ storageKey: propertyImages.storageKey })
+    .from(propertyImages)
+    .where(eq(propertyImages.propertyId, listingId));
+
+  const [deleted] = await db
+    .delete(properties)
+    .where(eq(properties.id, listingId))
+    .returning({ id: properties.id });
+
+  if (!deleted) throw httpError(404, "Listing not found");
+
+  try {
+    await deleteListingImages(images.map((i) => i.storageKey));
+  } catch (err) {
+    console.error(`Photo cleanup failed for deleted listing ${listingId}`, err);
+  }
+
+  return deleted;
 }

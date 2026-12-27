@@ -85,7 +85,7 @@ export default function ImagePicker({ images, onChange }: Props) {
         type="button"
         onClick={() => inputRef.current?.click()}
         disabled={images.length >= MAX_FILES}
-        className="rounded-xl border-2 border-ink bg-white px-4 py-2 text-sm font-medium text-ink shadow-pop disabled:opacity-50"
+        className="rounded-xl border-2 border-ink bg-white px-4 py-2 text-sm font-medium text-ink shadow-pop disabled:opacity-50 cursor-pointer hover:scale-95 hover:shadow-none transition-all"
       >
         Add photos
       </button>

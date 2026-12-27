@@ -2,6 +2,7 @@ import { and, count, desc, eq, inArray, sql } from "drizzle-orm";
 import { db } from "../db/index.js";
 import { properties, reviews, users } from "../db/schema.js";
 import { assertUuid } from "./admin-verification.service.js";
+import { visibleToStudents } from "./listing-visibility.js";
 
 const httpError = (status: number, message: string) =>
   Object.assign(new Error(message), { status });
@@ -57,17 +58,12 @@ async function getStudent(clerkId: string) {
   return user;
 }
 
-// A listing exists for reviewing unless it has been rejected
+// Reviewable means visible to students
 async function assertReviewable(listingId: string) {
   const [property] = await db
     .select({ id: properties.id })
     .from(properties)
-    .where(
-      and(
-        eq(properties.id, listingId),
-        inArray(properties.verificationStatus, ["pending", "approved"])
-      )
-    );
+    .where(and(eq(properties.id, listingId), visibleToStudents));
   if (!property) throw httpError(404, "Listing not found");
 }
 
@@ -76,20 +72,15 @@ export async function listReviews(clerkId: string, listingId: string) {
   const viewer = await getViewer(clerkId);
 
   const [property] = await db
-    .select({
-      ownerId: properties.ownerId,
-      verificationStatus: properties.verificationStatus,
-    })
+    .select({ ownerId: properties.ownerId })
     .from(properties)
     .where(eq(properties.id, listingId));
-
-  // Same rule as the listing itself: rejected ones are for the owner and admins
-  const canSee =
-    property &&
-    (property.verificationStatus !== "rejected" ||
-      property.ownerId === viewer.id ||
-      viewer.role === "admin");
-  if (!canSee) throw httpError(404, "Listing not found");
+  if (!property) throw httpError(404, "Listing not found");
+  
+  // Owners and admins always see reviews, others only on visible listings
+  if (property.ownerId !== viewer.id && viewer.role !== "admin") {
+    await assertReviewable(listingId);
+  }
 
   const rows = await db
     .select({

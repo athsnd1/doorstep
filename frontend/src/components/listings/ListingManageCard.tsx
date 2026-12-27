@@ -5,6 +5,7 @@ import { formatNaira } from "../../lib/format";
 import type { Availability, MyListing } from "../../types/listings";
 import ListingStatusBadge from "./ListingStatusBadge";
 import { Link } from "react-router";
+import RatingBadge from "./RatingBadge";
 
 type Props = {
   listing: MyListing;
@@ -37,14 +38,18 @@ export default function ListingManageCard({ listing, to, onDelete }: Props) {
         )}
         <div className="absolute left-3 top-3">
           <ListingStatusBadge status={listing.verificationStatus} />
+          
         </div>
       </Link>
 
       <div className="p-4">
         <Link to={to} className="block cursor-pointer">
-          <p className="truncate font-grotesk font-semibold text-ink">
-            {listing.title}
-          </p>
+          <div className="w-full flex items-center justify-between"> 
+            <p className="truncate font-grotesk font-semibold text-ink">
+              {listing.title}
+            </p>
+            <RatingBadge value={listing.averageRating} count={listing.reviewCount} />
+          </div>
           <p className="truncate text-sm text-ink/70">
             {PROPERTY_TYPE_LABELS[listing.type]}
             {location ? ` · ${location}` : ""}

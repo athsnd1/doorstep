@@ -8,6 +8,7 @@ import verificationRoutes from "./routes/verification.routes.js";
 import userRoutes from "./routes/users.routes.js";
 import listingsRoutes from "./routes/listings.routes.js";
 import supportRoutes from "./routes/support.routes.js";
+import adminUsersRoutes from "./routes/admin-users.routes.js";
 
 dotenv.config();
 
@@ -33,5 +34,6 @@ app.use("/api/verification", verificationRoutes);
 app.use("/api/users", userRoutes);
 app.use("/api/listings", listingsRoutes);
 app.use("/api/support", supportRoutes);
+app.use("/api/admin/users", adminUsersRoutes);
 
 export default app;
