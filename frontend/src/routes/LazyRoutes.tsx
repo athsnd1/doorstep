@@ -34,3 +34,4 @@ export const SupportPage = lazy(() => import("../pages/SupportPage"));
 
 export const ReportsPage = lazy(() => import("../pages/admin_pages/ReportsPage"));
 export const AllListingsPage = lazy(() => import("../pages/admin_pages/AllListingsPage"));
+export const UsersPage = lazy(() => import("../pages/admin_pages/UsersPage"));

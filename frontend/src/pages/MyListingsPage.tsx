@@ -5,6 +5,7 @@ import { useDeleteListing, useMyListings } from "../hooks/useListings";
 import ListingManageCard from "../components/listings/ListingManageCard";
 import ConfirmDialog from "../components/ConfirmDialog";
 import type { MyListing } from "../types/listings";
+import LoadingPage from "./LoadingPage";
 
 const primaryButton =
   "cursor-pointer rounded-xl border-2 border-ink bg-red px-4 py-2 font-medium text-white shadow-pop transition-all hover:scale-95 hover:shadow-none";
@@ -20,7 +21,7 @@ export default function MyListingsPage() {
   const goCreate = () => navigate(`/dashboard/${role}/create-listing`);
 
   if (isLoading) {
-    return <p className="p-6 text-ink/70">Loading your listings...</p>;
+    return <LoadingPage />;
   }
 
   if (isError) {

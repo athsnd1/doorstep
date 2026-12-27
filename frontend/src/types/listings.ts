@@ -94,6 +94,8 @@ export type MyListing = {
   createdAt: string;
   coverImageUrl: string | null;
   availability: Availability;
+  averageRating: number | null;
+  reviewCount: number;
 };
 
 export type Availability = "available" | "rented" | "sold" | "unavailable";

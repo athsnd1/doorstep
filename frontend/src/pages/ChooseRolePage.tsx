@@ -82,7 +82,7 @@ export default function ChooseRolePage() {
               aria-pressed={isSelected}
               disabled={saveRoleMutation.isPending}
               onClick={() => setSelected(role)}
-              className={`flex flex-col items-start gap-3 rounded-2xl border-2 p-5 text-left transition ${
+              className={`flex flex-col items-start gap-3 rounded-2xl border-2 p-5 text-left cursor-pointer hover:scale-98 hover:shadow-none transition-all ${
                 isSelected
                   ? 'border-ink bg-blush shadow-pop'
                   : 'border-ink/15 bg-white hover:border-ink'
@@ -106,7 +106,7 @@ export default function ChooseRolePage() {
         type="button"
         disabled={!selected || saveRoleMutation.isPending}
         onClick={() => selected && saveRoleMutation.mutate(selected)}
-        className="mt-8 rounded-full border-2 border-ink bg-red px-10 py-3 text-lg font-bold text-white shadow-pop transition disabled:cursor-not-allowed disabled:opacity-50 disabled:shadow-none"
+        className="mt-8 rounded-full border-2 border-ink bg-red px-10 py-3 text-lg font-bold text-white shadow-pop disabled:cursor-not-allowed disabled:opacity-50 disabled:shadow-none cursor-pointer hover:scale-95 hover:shadow-none transition-all"
       >
         {saveRoleMutation.isPending ? 'Saving...' : 'Continue'}
       </button>

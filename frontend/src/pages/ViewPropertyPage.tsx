@@ -89,16 +89,16 @@ export default function ViewPropertyPage() {
             <button type="button" onClick={goBack} className={secondaryButton}>
               Back to listings
             </button>
-
-            {role === "admin" && (
-              <AdminListingActions
-                listingId={listing.id}
-                status={listing.verificationStatus}
-                rejectionReason={listing.rejectionReason}
-              />
-            )}
           </div>
         </div>
+
+        {role === "admin" && (
+          <AdminListingActions
+            listingId={listing.id}
+            status={listing.verificationStatus}
+            rejectionReason={listing.rejectionReason}
+          />
+        )}
       </div>
     );
   }

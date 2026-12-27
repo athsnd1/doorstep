@@ -1,7 +1,8 @@
-import { and, count, desc, eq, inArray, sql, isNull, or } from "drizzle-orm";
+import { and, count, desc, eq, inArray, sql } from "drizzle-orm";
 import { db } from "../db/index.js";
 import { properties, reviews, users } from "../db/schema.js";
 import { assertUuid } from "./admin-verification.service.js";
+import { visibleToStudents } from "./listing-visibility.js";
 
 const httpError = (status: number, message: string) =>
   Object.assign(new Error(message), { status });
@@ -62,18 +63,7 @@ async function assertReviewable(listingId: string) {
   const [property] = await db
     .select({ id: properties.id })
     .from(properties)
-    .where(
-      and(
-        eq(properties.id, listingId),
-        or(
-          eq(properties.verificationStatus, "approved"),
-          and(
-            eq(properties.verificationStatus, "pending"),
-            isNull(properties.rejectionReason)
-          )
-        )
-      )
-    );
+    .where(and(eq(properties.id, listingId), visibleToStudents));
   if (!property) throw httpError(404, "Listing not found");
 }
 
@@ -82,24 +72,15 @@ export async function listReviews(clerkId: string, listingId: string) {
   const viewer = await getViewer(clerkId);
 
   const [property] = await db
-    .select({
-      ownerId: properties.ownerId,
-      verificationStatus: properties.verificationStatus,
-      rejectionReason: properties.rejectionReason,
-    })
+    .select({ ownerId: properties.ownerId })
     .from(properties)
     .where(eq(properties.id, listingId));
-
-  // Same rule as the listing itself: rejected ones are for the owner and admins
-  const hidden =
-    property?.verificationStatus === "rejected" ||
-    (property?.verificationStatus === "pending" &&
-      property.rejectionReason !== null);
+  if (!property) throw httpError(404, "Listing not found");
   
-  const canSee =
-    property &&
-    (!hidden || property.ownerId === viewer.id || viewer.role === "admin");
-  if (!canSee) throw httpError(404, "Listing not found");
+  // Owners and admins always see reviews, others only on visible listings
+  if (property.ownerId !== viewer.id && viewer.role !== "admin") {
+    await assertReviewable(listingId);
+  }
 
   const rows = await db
     .select({

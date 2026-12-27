@@ -305,7 +305,7 @@ export default function CreateListingPage() {
         <button
           type="submit"
           disabled={isPending}
-          className="w-full rounded-xl border-2 border-ink bg-red px-4 py-3 font-medium text-white shadow-pop disabled:opacity-50"
+          className="w-full rounded-xl border-2 border-ink bg-red px-4 py-3 font-medium text-white shadow-pop disabled:opacity-50 cursor-pointer hover:scale-95 hover:shadow-none transition-all"
         >
           {isPending ? "Submitting..." : "Submit for approval"}
         </button>

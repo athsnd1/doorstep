@@ -24,6 +24,7 @@ import {
 import { normalizeNigerianPhone } from "./users.service.js";
 import { uploadListingImage, deleteListingImages } from "./storage.service.js";
 import { getRatingSummaries } from "./reviews.service.js";
+import { visibleToStudents } from "./listing-visibility.js";
 
 type PropertyType = (typeof propertyTypeEnum.enumValues)[number];
 
@@ -114,14 +115,6 @@ type CreateListingInput = {
   body: Record<string, any>;
   files: Express.Multer.File[];
 };
-
-const visibleToStudents = or(
-  eq(properties.verificationStatus, "approved"),
-  and(
-    eq(properties.verificationStatus, "pending"),
-    isNull(properties.rejectionReason)
-  )
-)!;
 
 export async function createListing({ clerkId, body, files }: CreateListingInput) {
   const [user] = await db
@@ -254,10 +247,14 @@ export async function listMyListings(clerkId: string) {
       )
     );
 
+  const ratings = await getRatingSummaries(listings.map((l) => l.id));
+  
   return listings.map((listing) => ({
     ...listing,
     coverImageUrl:
       covers.find((c) => c.propertyId === listing.id)?.imageUrl ?? null,
+    averageRating: ratings.get(listing.id)?.average ?? null,
+    reviewCount: ratings.get(listing.id)?.count ?? 0,
   }));
 }
 
@@ -274,6 +271,7 @@ export async function getListing(clerkId: string, listingId: string) {
     .select({
       id: properties.id,
       ownerId: properties.ownerId,
+      ownerSuspended: users.isSuspended,
       title: properties.title,
       description: properties.description,
       type: properties.type,
@@ -304,6 +302,7 @@ export async function getListing(clerkId: string, listingId: string) {
 
   // Rejected listings are only visible to their owner and to admins
   const hidden =
+    row?.ownerSuspended ||
     row?.verificationStatus === "rejected" ||
     (row?.verificationStatus === "pending" && row.rejectionReason !== null);
   
@@ -334,7 +333,7 @@ export async function getListing(clerkId: string, listingId: string) {
 
   const rating = (await getRatingSummaries([listingId])).get(listingId);
 
-  const { ownerId: _ownerId, rejectionReason, ...listing } = row;
+  const { ownerId: _ownerId, ownerSuspended: _suspended, rejectionReason, ...listing } = row;
 
   return {
     ...listing,
