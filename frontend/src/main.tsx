@@ -33,7 +33,7 @@ createRoot(document.getElementById('root')!).render(
           <Toaster
             position="top-right"
             toastOptions={{
-              duration: 3000,
+              duration: 4000,
               style: {
                 background: '#FFFFFF',
                 color: '#0B0B0B',
