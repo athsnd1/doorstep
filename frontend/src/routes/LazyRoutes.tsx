@@ -1,5 +1,6 @@
 import { lazy } from 'react';
 
+export const ReviewsPage = lazy(() => import("../pages/ReviewsPage"));
 export const LoginPage = lazy(() => import('../pages/LoginPage'));
 export const SignUpPage = lazy(() => import('../pages/SignUpPage'))
 export const NotFoundPage = lazy(() => import('../pages/NotFoundPage'));

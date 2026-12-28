@@ -13,7 +13,7 @@ import {
   VerifyIdentityPage, ApprovalsPage,
   CreatePropertyPage, ListingsApplicationsPage,
   MyListingsPage, ViewPropertyPage,
-  SavedListingsPage, SupportPage, ReportsPage,
+  SavedListingsPage, SupportPage, ReportsPage, ReviewsPage,
   AllListingsPage,
   UsersPage
 } from './LazyRoutes';
@@ -46,7 +46,8 @@ export default function AppRoutes() {
             <Route path="listings" element={<StudentListingsPage />} />
             <Route path="listings/:listingId" element={<ViewPropertyPage />} />
             <Route path="saved" element={<SavedListingsPage />} />
-            
+            <Route path="reviews" element={<ReviewsPage />} />
+
             <Route path="help" element={<SupportPage />} />
             {/* real student pages go here, above the catch-all */}
             <Route path="*" element={<NotFoundPage />} />
@@ -62,6 +63,7 @@ export default function AppRoutes() {
             <Route path="create-listing" element={<CreatePropertyPage />} />
             <Route path="listings" element={<MyListingsPage />} />
             <Route path="listings/:listingId" element={<ViewPropertyPage />} />
+            <Route path="reviews" element={<ReviewsPage />} />
             <Route path="help" element={<SupportPage />} />
             {/* real agent pages go here, above the catch-all */}
             <Route path="*" element={<NotFoundPage />} />
@@ -77,6 +79,7 @@ export default function AppRoutes() {
             <Route path="applications" element={<ListingsApplicationsPage />} />
             <Route path="listings" element={<MyListingsPage />} />
             <Route path="listings/:listingId" element={<ViewPropertyPage />} />
+            <Route path="reviews" element={<ReviewsPage />} />
             <Route path="std" element={<StudentListingsPage />} />
             <Route path="help" element={<SupportPage />} />
             {/* real landlord pages go here, above the catch-all */}
