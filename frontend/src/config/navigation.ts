@@ -41,7 +41,7 @@ export const navigation: Record<Role, NavItem[]> = {
     { key: 'roommates', label: 'Roommates', path: '/dashboard/student/roommates', icon: UserSearch },
     // { key: 'messages', label: 'Messages', path: '/dashboard/student/messages', icon: MessageSquare, tab: true },
     // { key: 'viewings', label: 'Viewings', path: '/dashboard/student/viewings', icon: CalendarDays },
-    // { key: 'reviews', label: 'Reviews', path: '/dashboard/student/reviews', icon: Star },
+    { key: 'reviews', label: 'Reviews', path: '/dashboard/student/reviews', icon: Star },
     { key: 'notifications', label: 'Notifications', path: '/dashboard/student/notifications', icon: Bell },
     // { key: 'profile', label: 'My Profile', path: '/dashboard/student/profile', icon: User },
     // { key: 'settings', label: 'Settings', path: '/dashboard/student/settings', icon: Settings },
