@@ -41,7 +41,7 @@ export default function LandlordHome() {
   const { formattedTime, isoTime } = useWestAfricaTime();
 
   return (
-    <section className="min-h-screen bg-[#faf2e8] p-4 font-grotesk text-black sm:p-6">
+    <section className="min-h-screen p-4 font-grotesk text-black sm:p-6">
       <div className="mx-auto max-w-7xl">
         <div className="flex flex-wrap items-end justify-between gap-5">
           <div>
@@ -66,7 +66,7 @@ export default function LandlordHome() {
             </div>
             <Link
               to="/dashboard/landlord/create-listing"
-              className="inline-flex items-center gap-2 rounded-lg border-2 border-black bg-red-600 px-5 py-3 font-bold text-white shadow-[3px_3px_0_#000] transition hover:-translate-y-0.5 hover:bg-red-700"
+              className="inline-flex items-center gap-2 rounded-lg border-2 border-black bg-red-600 px-5 py-3 font-bold text-white shadow-[3px_3px_0_#000] cursor-pointer hover:shadow-none hover:scale-95 transition-all"
             >
               <HousePlus size={19} />
               Add a property
@@ -117,7 +117,7 @@ export default function LandlordHome() {
             </div>
             <Link
               to="/dashboard/landlord/verify-identity"
-              className="mt-6 inline-flex w-fit items-center gap-2 rounded-lg border-2 border-black bg-white px-4 py-2.5 font-bold shadow-[3px_3px_0_#000] transition hover:-translate-y-0.5"
+              className="mt-6 inline-flex w-fit items-center gap-2 rounded-lg border-2 border-black bg-white px-4 py-2.5 font-bold shadow-[3px_3px_0_#000] cursor-pointer hover:shadow-none hover:scale-95 transition-all"
             >
               Verify your identity
               <ArrowRight size={17} />
@@ -177,7 +177,7 @@ export default function LandlordHome() {
             </p>
             <Link
               to="/dashboard/landlord/create-listing"
-              className="mt-5 inline-flex items-center gap-2 rounded-lg border-2 border-black bg-red-600 px-5 py-2.5 font-bold text-white shadow-[3px_3px_0_#000] transition hover:-translate-y-0.5 hover:bg-red-700"
+              className="mt-5 inline-flex items-center gap-2 rounded-lg border-2 border-black bg-red-600 px-5 py-2.5 font-bold text-white shadow-[3px_3px_0_#000] cursor-pointer hover:shadow-none hover:scale-95 transition-all"
             >
               Add your first property
               <ArrowRight size={17} />

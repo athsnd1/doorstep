@@ -87,13 +87,13 @@ export default function StudentHome() {
             <div className="mt-6 flex flex-wrap gap-3">
               <Link
                 to="/dashboard/student/listings"
-                className="inline-flex items-center gap-2 rounded-xl border-2 border-ink bg-red px-5 py-3 font-bold text-white shadow-pop transition hover:-translate-y-0.5 hover:shadow-none dark:border-border"
+                className="inline-flex items-center gap-2 rounded-xl border-2 border-ink bg-red px-5 py-3 font-bold text-white shadow-pop cursor-pointer hover:shadow-none hover:scale-95 transition-all dark:border-border"
               >
                 Find a place <ArrowRight size={18} />
               </Link>
               <Link
                 to="/dashboard/student/saved"
-                className="inline-flex items-center gap-2 rounded-xl border-2 border-ink bg-white px-5 py-3 font-bold shadow-pop transition hover:-translate-y-0.5 dark:border-border dark:bg-card dark:shadow-[3px_3px_0_#faf7f0]"
+                className="inline-flex items-center gap-2 rounded-xl border-2 border-ink bg-white px-5 py-3 font-bold shadow-pop cursor-pointer hover:shadow-none hover:scale-95 transition-all dark:border-border dark:bg-card dark:shadow-[3px_3px_0_#faf7f0]"
               >
                 <Bookmark size={17} /> See saved places
               </Link>

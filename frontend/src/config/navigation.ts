@@ -30,7 +30,7 @@ export const navigation: Record<Role, NavItem[]> = {
     { key: 'verification', label: 'Verification', short: 'Verify', path: '/dashboard/admin/verification', icon: ShieldCheck },
     { key: 'approvals', label: 'Listing Approvals', short: 'Approvals', path: '/dashboard/admin/approvals', icon: ClipboardCheck, tab: true },
     { key: 'listings', label: 'All Listings', path: '/dashboard/admin/listings', icon: Building2 },
-    { key: 'reports', label: 'Reports & Complaints', short: 'Reports', path: '/dashboard/admin/reports', icon: Flag, tab: true },
+    { key: 'reports', label: 'Reports', short: 'Reports', path: '/dashboard/admin/reports', icon: Flag, tab: true },
     // { key: 'settings', label: 'Settings', path: '/dashboard/admin/settings', icon: Settings },
   ],
   student: [

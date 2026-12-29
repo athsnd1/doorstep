@@ -189,13 +189,13 @@ export default function AgentHome() {
                 <ShieldCheck size={21} />
               </span>
               <h2 id="agent-verification-title" className="mt-4 text-xl font-bold">Identity verification</h2>
-              <p className="mt-2 text-sm leading-6 text-ink/75 dark:text-muted-foreground">{verificationMessage}</p>
+              <p className="mt-2 text-sm leading-6 text-ink/75 dark:text-muted-foreground ">{verificationMessage}</p>
               {verificationError ? (
                 <button type="button" onClick={() => refetchVerification()} className="mt-4 inline-flex items-center gap-2 font-bold text-red underline underline-offset-4">
                   Try again <ArrowRight size={16} />
                 </button>
               ) : (
-                <Link to="/dashboard/agent/verify-identity" className="mt-4 inline-flex items-center gap-2 rounded-lg border-2 border-ink bg-white px-4 py-2.5 font-bold shadow-pop transition hover:-translate-y-0.5 dark:border-border dark:bg-card dark:shadow-[3px_3px_0_#faf7f0]">
+                <Link to="/dashboard/agent/verify-identity" className="mt-4 inline-flex items-center gap-2 rounded-lg border-2 border-ink bg-white px-4 py-2.5 font-bold shadow-pop cursor-pointer hover:shadow-none hover:scale-95 transition-all dark:border-border dark:bg-card dark:shadow-[3px_3px_0_#faf7f0]">
                   {verificationAction} <ArrowRight size={16} />
                 </Link>
               )}
