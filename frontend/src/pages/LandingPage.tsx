@@ -1,13 +1,21 @@
 import { useState } from 'react';
 import {
   ArrowRight,
+  ArrowUpRight,
+  BadgeCheck,
   Check,
+  Compass,
   GraduationCap,
   House,
+  KeyRound,
   MapPin,
+  MessageCircle,
   Moon,
+  Search,
   ShieldCheck,
+  Sparkles,
   Sun,
+  UsersRound,
 } from 'lucide-react';
 import { Link } from 'react-router';
 import useWestAfricaTime from '../hooks/useWestAfricaTime';
@@ -27,6 +35,42 @@ const highlights = [
     icon: House,
     title: 'Made for the whole community',
     description: 'A place to find a home, or to manage properties as an owner or agent.',
+  },
+];
+
+const journeySteps = [
+  {
+    icon: Search,
+    number: '01',
+    title: 'Start with your next step',
+    description: 'Create an account and choose the experience that fits you: finding a place or sharing one.',
+  },
+  {
+    icon: Compass,
+    number: '02',
+    title: 'Explore around Uyo',
+    description: 'Browse accommodation listings and get a feel for the options around the University of Uyo.',
+  },
+  {
+    icon: MessageCircle,
+    number: '03',
+    title: 'Take the conversation forward',
+    description: 'Connect with the people behind a place and move your search from maybe to next steps.',
+  },
+];
+
+const faqs = [
+  {
+    question: 'Who is Doorstep for?',
+    answer: 'Doorstep is for students looking for accommodation around Uyo, and for landlords or agents who want to share and manage their properties.',
+  },
+  {
+    question: 'Where can I look for a place?',
+    answer: 'Doorstep focuses on accommodation around the University of Uyo, helping you explore options in the local community.',
+  },
+  {
+    question: 'How does verification fit in?',
+    answer: 'Landlords and agents can complete identity verification. Look for verified profiles as one helpful signal while getting to know a property and its people.',
   },
 ];
 
@@ -171,6 +215,192 @@ export default function LandingPage() {
                 </div>
               </article>
             ))}
+          </div>
+        </section>
+
+        <section
+          id="how-it-works"
+          aria-labelledby="journey-title"
+          className="border-t-2 border-ink/15 bg-cream text-ink dark:border-cream/15 dark:bg-[#181818] dark:text-cream"
+        >
+          <div className="mx-auto max-w-7xl px-5 py-16 sm:px-8 sm:py-20 lg:px-12">
+            <div className="max-w-2xl">
+              <span className="inline-flex items-center gap-2 rounded-lg border-2 border-ink bg-white px-3 py-2 text-sm font-bold shadow-pop dark:border-cream dark:bg-[#242424] dark:shadow-[3px_3px_0_#faf7f0]">
+                <Sparkles size={17} className="text-red" />
+                A little less searching, a little more settling in
+              </span>
+              <h2 id="journey-title" className="mt-5 text-3xl font-bold leading-tight tracking-tight sm:text-5xl">
+                From “where do I start?” to “this could be home.”
+              </h2>
+              <p className="mt-4 text-lg leading-8 text-ink/70 dark:text-cream/70">
+                Finding a place is a big step. Doorstep gives your search a simple, local place to begin.
+              </p>
+            </div>
+
+            <div className="mt-10 grid gap-4 md:grid-cols-3">
+              {journeySteps.map(({ icon: Icon, number, title, description }) => (
+                <article
+                  key={number}
+                  className="relative rounded-2xl border-2 border-ink bg-white p-5 shadow-pop dark:border-cream dark:bg-[#242424] dark:shadow-[3px_3px_0_#faf7f0] sm:p-6"
+                >
+                  <div className="flex items-center justify-between">
+                    <span className="flex size-12 items-center justify-center rounded-xl border-2 border-ink bg-blush dark:border-cream">
+                      <Icon size={22} />
+                    </span>
+                    <span className="text-sm font-bold text-ink/45 dark:text-cream/45">{number}</span>
+                  </div>
+                  <h3 className="mt-5 text-xl font-bold">{title}</h3>
+                  <p className="mt-2 leading-7 text-ink/70 dark:text-cream/70">{description}</p>
+                </article>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        <section
+          aria-labelledby="community-title"
+          className="bg-cream text-ink dark:bg-[#181818] dark:text-cream"
+        >
+          <div className="mx-auto grid max-w-7xl gap-8 px-5 py-14 sm:px-8 sm:py-20 lg:grid-cols-[0.85fr_1.15fr] lg:items-center lg:gap-14 lg:px-12">
+            <div>
+              <span className="inline-flex items-center gap-2 text-sm font-bold uppercase tracking-[0.16em] text-red">
+                <UsersRound size={18} />
+                Room for everyone
+              </span>
+              <h2 id="community-title" className="mt-4 text-3xl font-bold leading-tight tracking-tight sm:text-5xl">
+                One community. Two good ways to begin.
+              </h2>
+              <p className="mt-4 max-w-xl text-lg leading-8 text-ink/70 dark:text-cream/70">
+                Whether you’re looking for your own corner or welcoming someone into a property, Doorstep helps bring the right people into the same conversation.
+              </p>
+            </div>
+
+            <div className="grid gap-4 sm:grid-cols-2">
+              <article className="flex flex-col rounded-2xl border-2 border-ink bg-white p-5 shadow-pop dark:border-cream dark:bg-[#242424] dark:shadow-[3px_3px_0_#faf7f0] sm:p-6">
+                <span className="flex size-12 items-center justify-center rounded-xl border-2 border-ink bg-blush dark:border-cream">
+                  <GraduationCap size={23} />
+                </span>
+                <h3 className="mt-5 text-xl font-bold">Looking for a place?</h3>
+                <p className="mt-2 flex-1 leading-7 text-ink/70 dark:text-cream/70">
+                  Explore accommodation around campus, compare your options, and get ready to make a place your own.
+                </p>
+                <Link
+                  to="/sign-up"
+                  className="mt-5 inline-flex items-center gap-2 font-bold text-red underline decoration-2 underline-offset-4 hover:gap-3"
+                >
+                  Start your search <ArrowUpRight size={17} />
+                </Link>
+              </article>
+
+              <article className="flex flex-col rounded-2xl border-2 border-ink bg-white p-5 shadow-pop dark:border-cream dark:bg-[#242424] dark:shadow-[3px_3px_0_#faf7f0] sm:p-6">
+                <span className="flex size-12 items-center justify-center rounded-xl border-2 border-ink bg-blush dark:border-cream">
+                  <KeyRound size={22} />
+                </span>
+                <h3 className="mt-5 text-xl font-bold">Have a place to share?</h3>
+                <p className="mt-2 flex-1 leading-7 text-ink/70 dark:text-cream/70">
+                  Bring your property to a community of people looking for somewhere to feel at home.
+                </p>
+                <Link
+                  to="/sign-up"
+                  className="mt-5 inline-flex items-center gap-2 font-bold text-red underline decoration-2 underline-offset-4 hover:gap-3"
+                >
+                  Join as an owner or agent <ArrowUpRight size={17} />
+                </Link>
+              </article>
+            </div>
+          </div>
+        </section>
+
+        <section
+          aria-labelledby="confidence-title"
+          className="border-y-2 border-ink/15 bg-[#f2e8da] text-ink dark:border-cream/15 dark:bg-[#202020] dark:text-cream"
+        >
+          <div className="mx-auto grid max-w-7xl gap-8 px-5 py-14 sm:px-8 sm:py-16 lg:grid-cols-[1fr_auto] lg:items-center lg:px-12">
+            <div className="max-w-3xl">
+              <span className="inline-flex items-center gap-2 rounded-lg border-2 border-ink bg-white px-3 py-2 text-sm font-bold shadow-pop dark:border-cream dark:bg-[#242424] dark:shadow-[3px_3px_0_#faf7f0]">
+                <BadgeCheck size={18} className="text-red" />
+                Good decisions start with good conversations
+              </span>
+              <h2 id="confidence-title" className="mt-5 text-3xl font-bold leading-tight tracking-tight sm:text-4xl">
+                A home is more than four walls.
+              </h2>
+              <p className="mt-3 text-lg leading-8 text-ink/70 dark:text-cream/70">
+                It’s the people, the questions you ask, and the feeling you get when a place might be right. Take your time, explore your options, and connect with the people behind each listing.
+              </p>
+            </div>
+            <div className="flex items-start gap-4 rounded-xl border-2 border-ink bg-white p-4 shadow-pop dark:border-cream dark:bg-[#242424] dark:shadow-[3px_3px_0_#faf7f0] sm:max-w-sm sm:p-5">
+              <span className="flex size-11 shrink-0 items-center justify-center rounded-lg border-2 border-ink bg-blush dark:border-cream">
+                <ShieldCheck size={21} />
+              </span>
+              <p className="text-sm leading-6 text-ink/75 dark:text-cream/75">
+                <strong className="text-ink dark:text-cream">A helpful signal, not a shortcut.</strong>{' '}
+                Identity verification is available to landlords and agents, so you can make more informed connections as you explore.
+              </p>
+            </div>
+          </div>
+        </section>
+
+        <section
+          aria-labelledby="faq-title"
+          className="bg-cream text-ink dark:bg-[#181818] dark:text-cream"
+        >
+          <div className="mx-auto grid max-w-7xl gap-8 px-5 py-16 sm:px-8 sm:py-20 lg:grid-cols-[0.8fr_1.2fr] lg:gap-16 lg:px-12">
+            <div>
+              <span className="inline-flex items-center gap-2 text-sm font-bold uppercase tracking-[0.16em] text-red">
+                <MessageCircle size={18} />
+                Good to know
+              </span>
+              <h2 id="faq-title" className="mt-4 text-3xl font-bold leading-tight tracking-tight sm:text-5xl">
+                A few things you might be wondering.
+              </h2>
+              <p className="mt-4 text-lg leading-8 text-ink/70 dark:text-cream/70">
+                New to Doorstep? Here’s the short version.
+              </p>
+            </div>
+            <div className="space-y-3">
+              {faqs.map(({ question, answer }) => (
+                <details
+                  key={question}
+                  className="group rounded-xl border-2 border-ink bg-white p-5 shadow-pop open:bg-[#fffdf8] dark:border-cream dark:bg-[#242424] dark:shadow-[3px_3px_0_#faf7f0] dark:open:bg-[#2b2b2b]"
+                >
+                  <summary className="cursor-pointer list-none pr-8 text-lg font-bold marker:hidden">
+                    <span className="flex items-center justify-between gap-4">
+                      {question}
+                      <span aria-hidden="true" className="text-2xl leading-none text-red transition-transform group-open:rotate-45">
+                        +
+                      </span>
+                    </span>
+                  </summary>
+                  <p className="mt-3 max-w-2xl leading-7 text-ink/70 dark:text-cream/70">{answer}</p>
+                </details>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        <section
+          aria-labelledby="final-cta-title"
+          className="bg-cream px-5 pb-16 text-ink dark:bg-[#181818] dark:text-cream sm:px-8 sm:pb-20 lg:px-12"
+        >
+          <div className="mx-auto flex max-w-7xl flex-col gap-7 rounded-2xl border-2 border-ink bg-red p-6 text-white shadow-[6px_6px_0_#0b0b0b] dark:border-cream dark:shadow-[6px_6px_0_#faf7f0] sm:p-10 lg:flex-row lg:items-center lg:justify-between">
+            <div className="max-w-2xl">
+              <span className="inline-flex items-center gap-2 rounded-lg border-2 border-white/70 bg-white/10 px-3 py-2 text-sm font-bold">
+                <MapPin size={17} />
+                Your Uyo story starts here
+              </span>
+              <h2 id="final-cta-title" className="mt-4 text-3xl font-bold leading-tight tracking-tight sm:text-4xl">
+                Ready to take the next step?
+              </h2>
+              <p className="mt-2 text-lg leading-7 text-white/85">
+                Make an account and find the Doorstep experience that feels right for you.
+              </p>
+            </div>
+            <Link
+              to="/sign-up"
+              className="group inline-flex min-h-12 shrink-0 items-center justify-center gap-2 rounded-lg border-2 border-ink bg-white px-6 font-bold text-ink shadow-[4px_4px_0_#0b0b0b] transition hover:-translate-y-0.5 dark:border-cream dark:shadow-[4px_4px_0_#faf7f0]"
+            >
+              Get started <ArrowRight size={19} className="transition-transform group-hover:translate-x-1" />
+            </Link>
           </div>
         </section>
 
