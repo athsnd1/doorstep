@@ -5,8 +5,7 @@ import App from './App.tsx'
 import { QueryClientProvider, QueryClient } from '@tanstack/react-query';
 import { Toaster } from 'react-hot-toast';
 import { BrowserRouter } from 'react-router';
-import { ClerkProvider } from "@clerk/react";
-import { clerkAppearance } from './config/clerkAppearance';
+import ClerkWithRouter from './config/ClerkWithRouter.tsx';
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -21,14 +20,7 @@ createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <QueryClientProvider client={queryClient}>
       <BrowserRouter>
-        <ClerkProvider
-          publishableKey={import.meta.env.VITE_CLERK_PUBLISHABLE_KEY}
-          afterSignOutUrl="/login"
-          appearance={
-            clerkAppearance
-          }
-
-        >
+        <ClerkWithRouter>
           <App />
           <Toaster
             position="top-right"
@@ -49,7 +41,7 @@ createRoot(document.getElementById('root')!).render(
               loading: { iconTheme: { primary: '#E10600', secondary: '#F8D7DA' } },
             }}
           />
-        </ClerkProvider>
+        </ClerkWithRouter>
       </BrowserRouter>
     </QueryClientProvider>
   </StrictMode>

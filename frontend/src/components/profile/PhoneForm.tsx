@@ -56,7 +56,7 @@ export default function PhoneForm({ phone, isOptional, showListingNote }: Props)
         <button
           type="submit"
           disabled={isPending || unchanged}
-          className="shrink-0 rounded-xl border-2 border-ink bg-red px-4 py-2 text-sm font-medium text-white shadow-pop disabled:opacity-50"
+          className="shrink-0 rounded-xl border-2 border-ink bg-red px-4 py-2 text-sm font-medium text-white shadow-pop disabled:opacity-50 cursor-pointer hover:scale-98 hover:shadow-none transition-all"
         >
           {isPending ? "Saving..." : "Save"}
         </button>
