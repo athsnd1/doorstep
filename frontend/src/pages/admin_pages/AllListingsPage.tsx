@@ -71,7 +71,11 @@ export default function AllListingsPage() {
                 <div className="h-40 bg-blush" />
               )}
               <div className="p-4">
-                <span className="rounded-full bg-blush px-3 py-1 text-xs font-medium capitalize text-red">
+                <span className={`rounded-full px-3 py-1 text-xs font-medium capitalize ${
+                  l.verificationStatus === "approved"
+                    ? "bg-green-100 text-green-800"
+                    : "bg-blush text-red"
+                }`}>
                   {l.verificationStatus}
                 </span>
                 <h2 className="mt-3 truncate font-bold">{l.title}</h2>

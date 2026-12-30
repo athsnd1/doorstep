@@ -29,7 +29,9 @@ export default function Navbar({ role, hasNotifications }: Props) {
           <VerificationBadge role={role} />
         )}
         
-        <AccountButton />
+        <div className="flex w-fit items-center justify-center rounded-full border border-black/70 p-0.5">
+          <AccountButton />
+        </div>
         
         <button
           aria-label="Notifications"

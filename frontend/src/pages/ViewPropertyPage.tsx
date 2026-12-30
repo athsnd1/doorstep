@@ -5,6 +5,7 @@ import { useUser } from "@clerk/react";
 import {
   ArrowLeft,
   BadgeCheck,
+  GraduationCap,
   Heart,
   MessageCircle,
   Phone,
@@ -26,6 +27,7 @@ import type { ListingChanges, PropertyType } from "../types/listings";
 import LoadingPage from "./LoadingPage";
 import PhotoManager from "../components/listings/PhotoManager";
 import AdminListingActions from "../components/listings/AdminListingActions";
+import { AREA_OPTIONS, getCampusLabel } from "../config/areas";
 
 const primaryButton =
   "cursor-pointer rounded-xl border-2 border-ink bg-red px-4 py-2 font-medium text-white shadow-pop transition-all hover:scale-95 hover:shadow-none";
@@ -201,7 +203,7 @@ export default function ViewPropertyPage() {
               <ListingStatusBadge status={listing.verificationStatus} />
             ) : (
               listing.verificationStatus === "approved" && (
-                <span className="flex items-center gap-1.5 rounded-full bg-red px-3 py-1 text-xs font-medium text-white">
+                <span className="flex items-center gap-1.5 rounded-full bg-green-100 text-green-800 px-3 py-1 text-xs font-medium border border-green-500">
                   <BadgeCheck size={14} />
                   Verified
                 </span>
@@ -210,6 +212,12 @@ export default function ViewPropertyPage() {
             <span className="rounded-full border border-ink/15 bg-white px-3 py-1 text-xs font-medium text-ink">
               {AVAILABILITY_LABELS[listing.availability]}
             </span>
+            {getCampusLabel(listing.neighbourhood) && (
+              <span className="flex items-center gap-1 rounded-full bg-blush px-3 py-1 text-xs font-medium text-red border border-red-500">
+                <GraduationCap size={14} />
+                Near {getCampusLabel(listing.neighbourhood)}
+              </span>
+            )}
           </div>
 
           <div className="flex items-start justify-between gap-3">
@@ -284,24 +292,19 @@ export default function ViewPropertyPage() {
             {(listing.neighbourhood || canEdit) && (
               <EditableField
                 label="Area"
+                kind="select"
+                options={[{ value: "", label: "Choose an area" }, ...AREA_OPTIONS]}
                 canEdit={canEdit}
                 isSaving={isSaving}
-                value={listing.neighbourhood ?? ""}
-                maxLength={80}
+                value={
+                  AREA_OPTIONS.some((o) => o.value === listing.neighbourhood)
+                    ? listing.neighbourhood!
+                    : ""
+                }
                 display={text(listing.neighbourhood || "Not set")}
                 onSave={(v, done) => save({ neighbourhood: v }, done)}
               />
             )}
-
-            <EditableField
-              label="City"
-              canEdit={canEdit}
-              isSaving={isSaving}
-              value={listing.city}
-              maxLength={80}
-              display={text(listing.city)}
-              onSave={(v, done) => save({ city: v }, done)}
-            />
 
             <EditableField
               label="Address"

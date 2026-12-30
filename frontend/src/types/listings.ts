@@ -23,7 +23,6 @@ export type CreateListingInput = {
   bedrooms: string;
   bathrooms: string;
   address: string;
-  city: string;
   neighbourhood: string;
   description: string;
   contactPhone: string;
@@ -187,6 +186,7 @@ export type BrowseFilters = {
   maxPrice: string;
   amenities: Amenity[];
   page: number;
+  campus: "" | "town" | "permanent";
 };
 
 export type AdminListing = {

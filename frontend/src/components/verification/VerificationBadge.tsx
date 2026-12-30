@@ -17,8 +17,8 @@ export default function VerificationBadge({ role }: Props) {
 
   if (status === "approved") {
     return (
-      <span className="flex items-center gap-1.5 rounded-full border border-ink/15 bg-white px-3 py-1.5 text-sm font-medium text-ink">
-        <BadgeCheck size={16} className="text-primary" />
+      <span className="flex items-center gap-1.5 rounded-full bg-green-50 px-3 py-1.5 text-sm font-medium text-green-800 border border-green-800">
+        <BadgeCheck size={16} className="text-green-800" />
         <span className="hidden sm:inline">Verified</span>
       </span>
     );

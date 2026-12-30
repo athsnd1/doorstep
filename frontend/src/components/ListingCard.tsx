@@ -4,6 +4,7 @@ import {
   Bath,
   BedDouble,
   Clock,
+  GraduationCap,
   Heart,
   MapPin,
 } from "lucide-react";
@@ -12,6 +13,7 @@ import { AVAILABILITY_LABELS } from "../config/listing";
 import { formatNaira, timeAgo } from "../lib/format";
 import { useToggleSave } from "../hooks/useListings";
 import RatingBadge from "./listings/RatingBadge";
+import { getCampusLabel } from "../config/areas";
 
 type Props = {
   listing: BrowseListing;
@@ -24,6 +26,8 @@ export default function ListingCard({ listing, to }: Props) {
   const location = [listing.neighbourhood, listing.city]
     .filter(Boolean)
     .join(", ");
+
+  const campusLabel = getCampusLabel(listing.neighbourhood);
 
   const bedrooms = listing.bedrooms ?? 0;
   const bathrooms = listing.bathrooms ?? 0;
@@ -49,7 +53,7 @@ export default function ListingCard({ listing, to }: Props) {
           )}
 
           {listing.verificationStatus === "approved" && (
-            <span className="absolute bottom-3 left-3 flex items-center gap-1 rounded-full bg-blush px-2.5 py-1 text-xs font-medium text-red">
+            <span className="absolute bottom-3 left-3 flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-medium bg-green-100 text-green-800 border border-green-500">
               <BadgeCheck size={14} />
               Verified
             </span>
@@ -66,6 +70,13 @@ export default function ListingCard({ listing, to }: Props) {
               <MapPin size={14} className="shrink-0" />
               <span className="truncate">{location}</span>
             </p>
+          )}
+
+          {campusLabel && (
+            <span className="mt-2 inline-flex items-center gap-1 rounded-full bg-blush px-2.5 py-1 text-xs font-medium text-red border border-red-500">
+              <GraduationCap size={14} />
+              Near {campusLabel}
+            </span>
           )}
 
           <div className="mt-2 flex items-center justify-between gap-3">
