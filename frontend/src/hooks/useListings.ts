@@ -27,7 +27,6 @@ export function useCreateListing() {
         "bedrooms",
         "bathrooms",
         "address",
-        "city",
         "neighbourhood",
         "description",
         "contactPhone",
@@ -206,6 +205,7 @@ export function useBrowseListings(filters: BrowseFilters) {
             : undefined,
           page: filters.page,
           pageSize: BROWSE_PAGE_SIZE,
+          campus: filters.campus || undefined,
         },
       });
       return data;

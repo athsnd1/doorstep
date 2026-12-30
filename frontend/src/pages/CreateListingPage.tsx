@@ -8,6 +8,7 @@ import ImagePicker from "../components/listings/ImagePicker";
 import { AMENITY_LABELS, PROPERTY_TYPE_LABELS } from "../config/listing";
 import type { Amenity, ImageDraft, PropertyType } from "../types/listings";
 import LoadingPage from "./LoadingPage";
+import { AREA_OPTIONS } from "../config/areas";
 
 const inputClass =
   "w-full rounded-xl border border-ink/20 bg-white p-3 text-sm text-ink outline-none focus:border-red";
@@ -34,7 +35,6 @@ export default function CreateListingPage() {
     bathrooms: "",
     neighbourhood: "",
     address: "",
-    city: "",
     description: "",
   });
   const [phone, setPhone] = useState<string | null>(null);
@@ -115,9 +115,8 @@ export default function CreateListingPage() {
     if (!form.title.trim()) return setError("Title is required");
     if (!form.type) return setError("Choose a property type");
     if (!price || !(Number(price) > 0)) return setError("Enter a valid rent amount");
-    if (!form.neighbourhood.trim()) return setError("Area is required");
+    if (!form.neighbourhood) return setError("Choose an area");
     if (!form.address.trim()) return setError("Address is required");
-    if (!form.city.trim()) return setError("City is required");
     if (!phoneValue.trim()) return setError("A contact phone number is required");
     if (images.length === 0) return setError("Add at least one photo");
 
@@ -214,29 +213,22 @@ export default function CreateListingPage() {
           </div>
         </div>
 
-        <div className="grid gap-5 sm:grid-cols-2">
-          <div>
-            <Label>Area</Label>
-            <input
-              value={form.neighbourhood}
-              onChange={update("neighbourhood")}
-              maxLength={80}
-              placeholder="e.g. Mbak Town"
-              className={inputClass}
-            />
-          </div>
-          <div>
-            <Label>City</Label>
-            <input
-              value={form.city}
-              onChange={update("city")}
-              maxLength={80}
-              placeholder="e.g. Uyo"
-              className={inputClass}
-            />
-          </div>
+        <div>
+          <Label>Area</Label>
+          <select
+            value={form.neighbourhood}
+            onChange={update("neighbourhood")}
+            className={`${inputClass} cursor-pointer`}
+          >
+            <option value="">Choose an area</option>
+            {AREA_OPTIONS.map(({ value, label }) => (
+              <option key={value} value={value}>
+                {label}
+              </option>
+            ))}
+          </select>
         </div>
-
+        
         <div>
           <Label>Address</Label>
           <input

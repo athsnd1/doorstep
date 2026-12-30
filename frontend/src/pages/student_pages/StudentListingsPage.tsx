@@ -7,6 +7,8 @@ import FilterPanel from "../../components/listings/FilterPanel";
 import Pagination from "../../components/Pagination";
 import { BROWSE_PAGE_SIZE, PROPERTY_TYPE_LABELS } from "../../config/listing";
 import type { Amenity, PropertyType } from "../../types/listings";
+import type { Campus } from "../../config/areas";
+import LoadingPage from "../LoadingPage";
 
 const TYPE_CHIPS: { value: PropertyType | ""; label: string }[] = [
   { value: "", label: "All" },
@@ -31,6 +33,13 @@ export default function StudentListingsPage() {
   const debouncedMin = useDebouncedValue(minPrice);
   const debouncedMax = useDebouncedValue(maxPrice);
 
+  const [campus, setCampus] = useState<Campus | "">("");
+  
+  const changeCampus = (value: Campus | "") => {
+    setCampus(value);
+    setPage(1);
+  };
+
   const { data, isLoading, isError, isFetching, refetch } = useBrowseListings({
     q: debouncedSearch,
     type,
@@ -38,6 +47,7 @@ export default function StudentListingsPage() {
     maxPrice: debouncedMax,
     amenities,
     page,
+    campus
   });
 
   // Any filter change starts again from the first page
@@ -72,10 +82,11 @@ export default function StudentListingsPage() {
     setMaxPrice("");
     setAmenities([]);
     setPage(1);
+    setCampus("");
   };
 
   const hasFilters = Boolean(
-    search || type || minPrice || maxPrice || amenities.length
+    search || type || minPrice || maxPrice || campus || amenities.length
   );
 
   const items = data?.items ?? [];
@@ -86,7 +97,7 @@ export default function StudentListingsPage() {
   const to = Math.min(page * pageSize, total);
 
   return (
-    <div className="mx-auto max-w-6xl p-4 font-grotesk md:p-6">
+    <div className="mx-auto max-w-7xl p-4 font-grotesk md:p-6">
       <div className="relative">
         <Search
           size={18}
@@ -96,7 +107,7 @@ export default function StudentListingsPage() {
           type="text"
           value={search}
           onChange={(e) => changeSearch(e.target.value)}
-          placeholder="Search by name or area, e.g. hostel, Mbak Town"
+          placeholder="Search by name or area, e.g. hostel, Ikpa Road"
           className="w-full rounded-xl border border-ink/20 bg-white py-3 pl-10 pr-3 text-sm text-ink outline-none focus:border-red"
         />
       </div>
@@ -145,13 +156,15 @@ export default function StudentListingsPage() {
               onMaxPrice={changeMax}
               onToggleAmenity={toggleAmenity}
               onReset={clearFilters}
+              campus={campus}
+              onCampus={changeCampus}
             />
           </div>
         </div>
 
         <div>
           {isLoading ? (
-            <p className="text-sm text-ink/70">Loading listings...</p>
+            <LoadingPage />
           ) : isError ? (
             <div>
               <p className="text-ink">Could not load listings.</p>
@@ -183,7 +196,7 @@ export default function StudentListingsPage() {
           ) : (
             <>
               <div
-                className={`grid gap-4 transition-opacity xl:grid-cols-3 ${
+                className={`grid gap-4 grid-cols-[repeat(auto-fill,minmax(min(100%,290px),1fr))] transition-opacity ${
                   isFetching ? "opacity-60" : ""
                 }`}
               >

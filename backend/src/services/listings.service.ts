@@ -25,6 +25,7 @@ import { normalizeNigerianPhone } from "./users.service.js";
 import { uploadListingImage, deleteListingImages } from "./storage.service.js";
 import { getRatingSummaries } from "./reviews.service.js";
 import { visibleToStudents } from "./listing-visibility.js";
+import { AREA_NAMES, CAMPUS_AREAS, CITY } from "../config/areas.js";
 
 type PropertyType = (typeof propertyTypeEnum.enumValues)[number];
 
@@ -90,8 +91,13 @@ const parsers = {
   bedrooms: (v: unknown) => optionalInt(v, "Bedrooms", 20),
   bathrooms: (v: unknown) => optionalInt(v, "Bathrooms", 20),
   address: (v: unknown) => requiredText(v, "Address", 200),
-  city: (v: unknown) => requiredText(v, "City", 80),
-  neighbourhood: (v: unknown) => requiredText(v, "Area", 80),
+  neighbourhood: (v: unknown) => {
+    const area = str(v);
+    if (!AREA_NAMES.includes(area)) {
+      throw httpError(400, "Choose an area from the list");
+    }
+    return area;
+  },
   contactPhone: (v: unknown) => {
     const phone = normalizeNigerianPhone(str(v));
     if (!phone) {
@@ -138,7 +144,7 @@ export async function createListing({ clerkId, body, files }: CreateListingInput
   const bedrooms = parsers.bedrooms(body.bedrooms);
   const bathrooms = parsers.bathrooms(body.bathrooms);
   const address = parsers.address(body.address);
-  const city = parsers.city(body.city);
+  const city = CITY;
   const neighbourhood = parsers.neighbourhood(body.neighbourhood);
 
   // Contact number: the one in the form, else the owner's saved phone
@@ -355,7 +361,6 @@ const EDITABLE_FIELDS = [
   "bedrooms",
   "bathrooms",
   "address",
-  "city",
   "neighbourhood",
   "contactPhone",
   "amenities",
@@ -669,6 +674,14 @@ export async function browseListings(
       throw httpError(400, "Invalid property type");
     }
     conditions.push(eq(properties.type, type as PropertyType));
+  }
+
+  const campus = str(query.campus);
+  if (campus) {
+    if (campus !== "town" && campus !== "permanent") {
+      throw httpError(400, "Invalid campus");
+    }
+    conditions.push(inArray(properties.neighbourhood, CAMPUS_AREAS[campus]));
   }
 
   const minPrice = priceFilter(query.minPrice, "Minimum price");

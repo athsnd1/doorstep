@@ -15,7 +15,7 @@ import {
   MyListingsPage, ViewPropertyPage,
   SavedListingsPage, SupportPage, ReportsPage, ReviewsPage,
   AllListingsPage,
-  UsersPage
+  UsersPage, ProfilePage
 } from './LazyRoutes';
 import ChooseRolePage from '@/pages/ChooseRolePage';
 
@@ -47,7 +47,7 @@ export default function AppRoutes() {
             <Route path="listings/:listingId" element={<ViewPropertyPage />} />
             <Route path="saved" element={<SavedListingsPage />} />
             <Route path="reviews" element={<ReviewsPage />} />
-
+            <Route path="profile/*" element={<ProfilePage />} />
             <Route path="help" element={<SupportPage />} />
             {/* real student pages go here, above the catch-all */}
             <Route path="*" element={<NotFoundPage />} />
@@ -65,6 +65,7 @@ export default function AppRoutes() {
             <Route path="listings/:listingId" element={<ViewPropertyPage />} />
             <Route path="reviews" element={<ReviewsPage />} />
             <Route path="help" element={<SupportPage />} />
+            <Route path="profile/*" element={<ProfilePage />} />
             {/* real agent pages go here, above the catch-all */}
             <Route path="*" element={<NotFoundPage />} />
           </Route>
@@ -82,6 +83,7 @@ export default function AppRoutes() {
             <Route path="reviews" element={<ReviewsPage />} />
             <Route path="std" element={<StudentListingsPage />} />
             <Route path="help" element={<SupportPage />} />
+            <Route path="profile/*" element={<ProfilePage />} />
             {/* real landlord pages go here, above the catch-all */}
             <Route path="*" element={<NotFoundPage />} />
           </Route>
@@ -96,6 +98,7 @@ export default function AppRoutes() {
             <Route path="reports" element={<ReportsPage />} />
             <Route path="users" element={<UsersPage />} />
             <Route path="listings" element={<AllListingsPage />} />
+            <Route path="profile/*" element={<ProfilePage />} />
             <Route path="listings/:listingId" element={<ViewPropertyPage />} />
             {/* real admin pages go here, above the catch-all */}
             <Route path="*" element={<NotFoundPage />} />

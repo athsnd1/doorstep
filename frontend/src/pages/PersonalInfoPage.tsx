@@ -48,7 +48,7 @@ export default function PersonalInfoPage() {
         <button
           type="button"
           onClick={() => refetch()}
-          className="rounded-xl border-2 border-ink bg-red px-4 py-2 text-sm font-medium text-white shadow-pop"
+          className="rounded-xl border-2 border-ink bg-red px-4 py-2 text-sm font-medium text-white shadow-pop cursor-pointer hover:scale-98 hover:shadow-none transition-all"
         >
           Try again
         </button>

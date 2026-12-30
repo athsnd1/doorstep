@@ -1,5 +1,6 @@
 import { AMENITY_LABELS } from "../../config/listing";
 import type { Amenity } from "../../types/listings";
+import { CAMPUS_LABELS, type Campus } from "../../config/areas";
 
 const inputClass =
   "w-full rounded-xl border border-ink/20 bg-white h-[40px] py-4 px-4 text-sm text-ink outline-none focus:border-red";
@@ -12,6 +13,8 @@ type Props = {
   onMaxPrice: (value: string) => void;
   onToggleAmenity: (amenity: Amenity) => void;
   onReset: () => void;
+  campus: Campus | "";
+  onCampus: (value: Campus | "") => void;
 };
 
 export default function FilterPanel({
@@ -22,6 +25,8 @@ export default function FilterPanel({
   onMaxPrice,
   onToggleAmenity,
   onReset,
+  campus,
+  onCampus
 }: Props) {
   return (
     <div className="rounded-2xl border border-ink/15 bg-white p-4 font-grotesk">
@@ -34,6 +39,25 @@ export default function FilterPanel({
         >
           Reset
         </button>
+      </div>
+
+      <div className="mt-4">
+        <label htmlFor="campus" className="mb-2 block text-sm font-medium text-ink">
+          Near campus
+        </label>
+        <select
+          id="campus"
+          value={campus}
+          onChange={(e) => onCampus(e.target.value as Campus | "")}
+          className="w-full cursor-pointer rounded-xl border border-ink/20 bg-white px-3 py-2 text-sm text-ink outline-none focus:border-red"
+        >
+          <option value="">Any campus</option>
+          {Object.entries(CAMPUS_LABELS).map(([value, label]) => (
+            <option key={value} value={value}>
+              {label}
+            </option>
+          ))}
+        </select>
       </div>
 
       <div className="mt-4">

@@ -10,12 +10,12 @@ const CONFIG = {
   approved: {
     icon: BadgeCheck,
     label: "Approved",
-    className: "border border-ink/15 bg-white text-red",
+    className: "bg-green-100 text-green-800 border border-green-800",
   },
   rejected: {
     icon: ShieldAlert,
     label: "Rejected",
-    className: "bg-blush text-red",
+    className: "bg-blush text-red border border-red",
   },
 } as const;
 
