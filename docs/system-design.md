@@ -27,33 +27,33 @@ Doorstep follows a **three-tier architecture** with managed third-party services
 ```mermaid
 flowchart TB
     subgraph Client["Client Tier (Browser)"]
-        SPA["React 19 + Vite SPA\n(TanStack Query, Axios, React Router 8)"]
+        SPA["React 19 and Vite SPA (TanStack Query, Axios, React Router 8)"]
     end
 
     subgraph Auth["Identity Provider"]
-        Clerk["Clerk Auth & Webhooks\n(Sessions, JWTs, publicMetadata, Svix)"]
+        Clerk["Clerk Auth and Webhooks (Sessions, JWTs, publicMetadata, Svix)"]
     end
 
     subgraph Backend["Application Tier (Node.js)"]
-        API["Express 5 REST API\n(TypeScript, Drizzle ORM, Multer)"]
-        Tunnel["ngrok Tunnel\n(Local dev webhooks only)"]
+        API["Express 5 REST API (TypeScript, Drizzle ORM, Multer)"]
+        Tunnel["ngrok Tunnel (Local dev webhooks only)"]
     end
 
-    subgraph Data["Data & Storage Tier"]
-        PG[("PostgreSQL\n(9 tables, 9 enums)")]
-        SB_Pub["Supabase Storage\nPublic Bucket: listing-images"]
-        SB_Priv["Supabase Storage\nPrivate Bucket: verification-documents"]
+    subgraph Data["Data and Storage Tier"]
+        PG[("PostgreSQL (9 tables, 9 enums)")]
+        SB_Pub["Supabase Storage Public Bucket: listing-images"]
+        SB_Priv["Supabase Storage Private Bucket: verification-documents"]
     end
 
-    SPA -->|"HTTPS / REST + Bearer JWT"| API
-    SPA <-->|"Sign-in / Sign-up / Session"| Clerk
-    Clerk -->|"Webhook events\n(user.created, user.updated, user.deleted)"| Tunnel
+    SPA -->|"HTTPS REST with Bearer JWT"| API
+    SPA <-->|"Sign-in, Sign-up, Session"| Clerk
+    Clerk -->|"Webhook events (created, updated, deleted)"| Tunnel
     Tunnel -->|"POST /api/webhooks/clerk"| API
-    API <-->|"JWT verification & Admin API\n(updateUserMetadata, banUser)"| Clerk
+    API <-->|"JWT verification and Admin API"| Clerk
     API <-->|"SQL via node-postgres"| PG
-    API -->|"Upload / Delete listing photos"| SB_Pub
+    API -->|"Upload or delete listing photos"| SB_Pub
     SPA -.->|"Direct public image CDN fetch"| SB_Pub
-    API -->|"Upload / 60s Signed URL / Purge"| SB_Priv
+    API -->|"Upload, 60s signed URL, purge"| SB_Priv
     SPA -.->|"View verification docs via 60s signed URL"| SB_Priv
 ```
 
@@ -117,22 +117,22 @@ Defined in [`backend/src/db/schema.ts`](../backend/src/db/schema.ts). The schema
 
 ```mermaid
 erDiagram
-    users ||--o{ verification_applications : "submits (user_id)"
-    users ||--o{ verification_applications : "reviews (reviewed_by)"
-    users ||--o{ verification_audit_logs : "performs (admin_id)"
-    users ||--o{ properties : "owns (owner_id)"
-    users ||--o{ properties : "reviews (reviewed_by)"
-    users ||--o{ reviews : "writes (user_id, cascade)"
-    users ||--o{ saved_properties : "saves (user_id, cascade)"
-    users ||--o{ support_tickets : "files (user_id, cascade)"
+    users ||--o{ verification_applications : "submits"
+    users ||--o{ verification_applications : "reviews"
+    users ||--o{ verification_audit_logs : "performs"
+    users ||--o{ properties : "owns"
+    users ||--o{ properties : "reviews"
+    users ||--o{ reviews : "writes"
+    users ||--o{ saved_properties : "saves"
+    users ||--o{ support_tickets : "files"
 
-    verification_applications ||--o{ verification_documents : "has (cascade)"
-    verification_applications ||--o{ verification_audit_logs : "audited_by"
-    verification_documents ||--o{ verification_audit_logs : "referenced_by (set null)"
+    verification_applications ||--o{ verification_documents : "has"
+    verification_applications ||--o{ verification_audit_logs : "audited by"
+    verification_documents ||--o{ verification_audit_logs : "referenced by"
 
-    properties ||--o{ property_images : "has (cascade)"
-    properties ||--o{ reviews : "receives (cascade)"
-    properties ||--o{ saved_properties : "saved_in (cascade)"
+    properties ||--o{ property_images : "has"
+    properties ||--o{ reviews : "receives"
+    properties ||--o{ saved_properties : "saved in"
 
     users {
         uuid id PK
@@ -140,14 +140,14 @@ erDiagram
         text email
         text first_name
         text last_name
-        text phone "Normalized +234..."
+        text phone "Normalized +234"
         text image_url
-        role role "NULL until chosen"
+        role_enum role "NULL until chosen"
         text address
         text city
         double latitude "Reserved"
         double longitude "Reserved"
-        verification_status verification_status "DEFAULT not_required"
+        verification_status_enum verification_status "DEFAULT not_required"
         boolean is_suspended "DEFAULT false"
         timestamp created_at
         timestamp updated_at
@@ -155,16 +155,16 @@ erDiagram
 
     verification_applications {
         uuid id PK
-        uuid user_id FK "-> users.id"
-        applicant_type applicant_type "agent | landlord"
-        application_status status "DEFAULT pending"
+        uuid user_id FK "references users.id"
+        applicant_type_enum applicant_type "agent or landlord"
+        application_status_enum status "DEFAULT pending"
         text agency_name
         text agency_address
         text agency_phone
         text property_address
         text authorization_details
         text rejection_reason
-        uuid reviewed_by FK "-> users.id"
+        uuid reviewed_by FK "references users.id"
         timestamp reviewed_at
         timestamp submitted_at
         timestamp created_at
@@ -172,30 +172,30 @@ erDiagram
 
     verification_documents {
         uuid id PK
-        uuid application_id FK "-> verification_applications.id"
-        verification_document_type document_type
+        uuid application_id FK "cascade delete"
+        verification_document_type_enum document_type
         text file_name
-        text storage_key "Never exposed to client"
+        text storage_key "Server only"
         text mime_type
         timestamp created_at
     }
 
     verification_audit_logs {
         uuid id PK
-        uuid application_id FK "-> verification_applications.id"
-        uuid document_id FK "-> verification_documents.id (SET NULL)"
-        uuid admin_id FK "-> users.id"
-        verification_audit_action action "document_viewed | approved | rejected"
+        uuid application_id FK "references application"
+        uuid document_id FK "ON DELETE SET NULL"
+        uuid admin_id FK "references users.id"
+        verification_audit_action_enum action "document_viewed, approved, rejected"
         timestamp created_at
     }
 
     properties {
         uuid id PK
-        uuid owner_id FK "-> users.id"
+        uuid owner_id FK "references users.id"
         text title
         text description
-        property_type type
-        listing_purpose purpose "DEFAULT rent (sale unused)"
+        property_type_enum type
+        listing_purpose_enum purpose "DEFAULT rent"
         numeric price "12,2"
         integer bedrooms
         integer bathrooms
@@ -206,10 +206,10 @@ erDiagram
         double longitude "Reserved"
         text contact_phone
         text_array amenities "DEFAULT empty"
-        property_availability availability "DEFAULT available"
-        verification_status verification_status "DEFAULT pending"
+        property_availability_enum availability "DEFAULT available"
+        verification_status_enum verification_status "DEFAULT pending"
         text rejection_reason
-        uuid reviewed_by FK "-> users.id"
+        uuid reviewed_by FK "references users.id"
         timestamp reviewed_at
         timestamp created_at
         timestamp updated_at
@@ -217,9 +217,9 @@ erDiagram
 
     property_images {
         uuid id PK
-        uuid property_id FK "-> properties.id"
+        uuid property_id FK "cascade delete"
         text image_url
-        text storage_key "Never exposed to client"
+        text storage_key "Server only"
         boolean is_primary "DEFAULT false"
         integer sort_order "DEFAULT 0"
         timestamp created_at
@@ -227,9 +227,9 @@ erDiagram
 
     reviews {
         uuid id PK
-        uuid user_id FK "-> users.id"
-        uuid property_id FK "-> properties.id"
-        integer rating "CHECK 1..5"
+        uuid user_id FK "cascade delete"
+        uuid property_id FK "cascade delete"
+        integer rating "CHECK 1 to 5"
         text comment
         timestamp created_at
         timestamp updated_at
@@ -237,17 +237,17 @@ erDiagram
 
     saved_properties {
         uuid id PK
-        uuid user_id FK "-> users.id"
-        uuid property_id FK "-> properties.id"
+        uuid user_id FK "cascade delete"
+        uuid property_id FK "cascade delete"
         timestamp created_at
     }
 
     support_tickets {
         uuid id PK
-        uuid user_id FK "-> users.id"
+        uuid user_id FK "cascade delete"
         text title
         text description
-        support_ticket_status status "DEFAULT open"
+        support_ticket_status_enum status "DEFAULT open"
         timestamp created_at
         timestamp updated_at
     }
@@ -283,19 +283,19 @@ The Express 5 backend (`backend/src/`) follows a layered **Route → Middleware 
 
 ```mermaid
 flowchart LR
-    Req["Incoming HTTP Request"] --> Split{"Path starts with\n/api/webhooks?"}
-    Split -->|"Yes"| Raw["express.raw(application/json)\n+ verifyWebhook (Svix)"]
-    Raw --> WHCtrl["webhook.controller\n-> webhook.service"]
+    Req["Incoming HTTP Request"] --> Split{"Webhook path?"}
+    Split -->|"Yes"| Raw["express.raw + verifyWebhook (Svix)"]
+    Raw --> WHCtrl["webhook.controller and webhook.service"]
 
     Split -->|"No"| JSON["express.json()"]
     JSON --> CORS["cors(FRONTEND_URL)"]
     CORS --> ClerkMW["clerkMiddleware()"]
     ClerkMW --> Route{"Route Group"}
 
-    Route -->|"/api/users"| UsersMW["getAuth()"]
-    Route -->|"/api/verification"| VerMW["getAuth() + Multer (5 files, 5MB)\n/ requireAdmin on /admin/*"]
-    Route -->|"/api/listings"| ListMW["getAuth() + Multer (8 imgs, 5MB)\n/ requireAdmin on /admin/*"]
-    Route -->|"/api/support"| SupMW["getAuth() / requireAdmin on /admin/*"]
+    Route -->|"/api/users"| UsersMW["getAuth"]
+    Route -->|"/api/verification"| VerMW["getAuth, Multer (5 files, 5MB), requireAdmin"]
+    Route -->|"/api/listings"| ListMW["getAuth, Multer (8 imgs, 5MB), requireAdmin"]
+    Route -->|"/api/support"| SupMW["getAuth, requireAdmin on admin routes"]
     Route -->|"/api/admin/users"| AdmMW["requireAdmin (router-wide)"]
 
     UsersMW --> Ctrl["Controllers"]
@@ -304,7 +304,7 @@ flowchart LR
     SupMW --> Ctrl
     AdmMW --> Ctrl
 
-    Ctrl --> Svc["Domain Services\n(listings, reviews, verification,\nadmin-*, support, users, storage)"]
+    Ctrl --> Svc["Domain Services"]
     Svc --> DB[("PostgreSQL (Drizzle)")]
     Svc --> SB[("Supabase Storage")]
     Svc --> ClerkAPI["Clerk Backend API"]
@@ -334,19 +334,22 @@ The React SPA (`frontend/src/`) separates concerns across pages, reusable domain
 
 ```mermaid
 flowchart TB
-    Root["main.tsx\nQueryClientProvider -> BrowserRouter -> ClerkWithRouter"] --> App["App.tsx / Routes.tsx\n(Suspense + React.lazy)"]
-    App --> Public["Public Routes\n/, /login/*, /sign-up/*"]
-    App --> Onboard["/choose-role\n(One-time role setup)"]
-    App --> Redirect["/dashboard\n(Redirects to /dashboard/:role or /choose-role)"]
-    App --> Guard["RequireRole Guard\n(Reads useAuth().user.role)"]
+    Root["main.tsx (QueryClientProvider, BrowserRouter, ClerkWithRouter)"] --> App["App.tsx and Routes.tsx (Suspense + React.lazy)"]
+    App --> Public["Public Routes (/, /login, /sign-up)"]
+    App --> Onboard["/choose-role (One-time role setup)"]
+    App --> Redirect["/dashboard (Redirects by role)"]
+    App --> Guard["RequireRole Guard"]
 
-    Guard --> Student["/dashboard/student/*\n(DashboardLayout)"]
-    Guard --> Agent["/dashboard/agent/*\n(DashboardLayout)"]
-    Guard --> Landlord["/dashboard/landlord/*\n(DashboardLayout)"]
-    Guard --> Admin["/dashboard/admin/*\n(DashboardLayout)"]
+    Guard --> Student["/dashboard/student (DashboardLayout)"]
+    Guard --> Agent["/dashboard/agent (DashboardLayout)"]
+    Guard --> Landlord["/dashboard/landlord (DashboardLayout)"]
+    Guard --> Admin["/dashboard/admin (DashboardLayout)"]
 
-    Student & Agent & Landlord & Admin --> Hooks["TanStack Query Hooks\n(src/hooks/use*.ts)"]
-    Hooks --> Axios["api.ts (Axios)\nRequest interceptor attaches Clerk Bearer token"]
+    Student --> Hooks["TanStack Query Hooks (src/hooks)"]
+    Agent --> Hooks
+    Landlord --> Hooks
+    Admin --> Hooks
+    Hooks --> Axios["api.ts Axios Interceptor (Clerk Bearer Token)"]
 ```
 
 ### TanStack Query Cache Key Conventions
@@ -396,27 +399,27 @@ sequenceDiagram
 
     User->>SPA: Sign up with email
     SPA->>Clerk: Create account
-    Clerk-->>SPA: Active session (role = null)
+    Clerk-->>SPA: Active session (role is null)
     Clerk->>API: POST /api/webhooks/clerk (user.created)
-    API->>API: verifyWebhook(req) via Svix secret
+    API->>API: verifyWebhook via Svix secret
     API->>DB: INSERT users ON CONFLICT DO NOTHING
 
-    SPA->>SPA: RequireRole sees role === null -> /choose-role
-    User->>SPA: Select role (student | agent | landlord)
-    SPA->>API: POST /api/users/role { role }
+    SPA->>SPA: RequireRole redirects to /choose-role
+    User->>SPA: Select student, agent, or landlord
+    SPA->>API: POST /api/users/role
     API->>Clerk: clerkClient.users.getUser(userId)
-    Note over API: Rejects with 409 if publicMetadata.role already set
-    API->>Clerk: updateUserMetadata(publicMetadata: { role })
-    API-->>SPA: 200 { role }
+    Note over API: Returns 409 if publicMetadata.role already set
+    API->>Clerk: updateUserMetadata with chosen role
+    API-->>SPA: 200 OK with role
 
     par Async Webhook Sync
         Clerk->>API: POST /api/webhooks/clerk (user.updated)
         API->>DB: UPSERT users (role, email, name, imageUrl)
     and Client Reload
         SPA->>Clerk: user.reload()
-        SPA->>SPA: Navigate to /dashboard/:role
-        SPA->>API: GET /api/users/me (retries 404 up to 3x @ 1.5s)
-        API->>DB: SELECT user + latest verification status
+        SPA->>SPA: Navigate to /dashboard/role
+        SPA->>API: GET /api/users/me (retries 404 up to 3x)
+        API->>DB: SELECT user and latest verification status
         API-->>SPA: 200 Profile
     end
 ```
@@ -429,49 +432,49 @@ Sensitive identity documents are stored privately, accessed only through audited
 
 ```mermaid
 sequenceDiagram
-    actor Applicant as Agent / Landlord
+    actor Applicant as Agent or Landlord
     actor Admin
     participant SPA as React SPA
     participant API as Express API
     participant Priv as Supabase Private Bucket
     participant DB as PostgreSQL
 
-    Applicant->>SPA: Submit form + docs (gov ID required, max 5 files)
-    SPA->>API: POST /api/verification (multipart/form-data)
-    API->>API: Check role, block if pending/approved, validate phone & docTypes
+    Applicant->>SPA: Submit form and docs (gov ID required, max 5)
+    SPA->>API: POST /api/verification (multipart form)
+    API->>API: Check role, status, phone, and document types
     API->>API: Verify magic bytes for each file
-    API->>Priv: Upload {userId}/{uuid}.{ext}
+    API->>Priv: Upload userId/uuid.ext
     alt Upload succeeds
-        API->>DB: TX: insert application, insert documents, set user.verification_status = pending, save phone
-        API-->>SPA: 201 { id, status: pending }
-    else TX or later upload fails
+        API->>DB: Transaction - insert app, docs, set pending, save phone
+        API-->>SPA: 201 Created (pending)
+    else Upload or DB transaction fails
         API->>Priv: Compensating delete of uploaded keys
         API-->>SPA: 500 Error
     end
 
     Admin->>SPA: Open Verification Queue
     SPA->>API: GET /api/verification/admin/pending
-    API->>DB: Query pending apps + docs (omits storageKey)
+    API->>DB: Query pending apps and docs (omits storageKey)
     API-->>SPA: 200 Pending applications
 
-    Admin->>SPA: Click "View Document"
-    SPA->>API: GET /api/verification/admin/documents/:docId/url
-    API->>DB: INSERT verification_audit_logs (action = document_viewed)
-    Note over API,DB: Fail-closed: if audit insert fails, no signed URL is issued
-    API->>Priv: createSignedUrl(storageKey, 60s)
-    Priv-->>API: Signed URL (TTL 60s)
-    API-->>SPA: 200 { url, mimeType, fileName }
+    Admin->>SPA: Click View Document
+    SPA->>API: GET /api/verification/admin/documents/id/url
+    API->>DB: INSERT verification_audit_logs (document_viewed)
+    Note over API,DB: Fail-closed - no signed URL if audit insert fails
+    API->>Priv: createSignedUrl (TTL 60s)
+    Priv-->>API: Signed URL
+    API-->>SPA: 200 url, mimeType, fileName
     SPA->>Priv: Render document inline
 
-    Admin->>SPA: Approve or Reject (reason required for reject)
-    SPA->>API: PATCH /api/verification/admin/:appId/review
-    API->>DB: TX: update application, update user.verification_status, log audit (approved|rejected)
+    Admin->>SPA: Approve or Reject
+    SPA->>API: PATCH /api/verification/admin/id/review
+    API->>DB: Transaction - update app, user status, and audit log
     API->>Priv: Delete document files from bucket
     opt Bucket delete succeeded
         API->>DB: DELETE verification_documents rows
-        Note over DB: audit_logs.document_id becomes NULL (audit record retained)
+        Note over DB: audit_logs.document_id becomes NULL (audit kept)
     end
-    API-->>SPA: 200 { id, status }
+    API-->>SPA: 200 Updated status
 ```
 
 ---
@@ -489,24 +492,28 @@ This means **first-time submissions are immediately visible** (with pending stat
 
 ```mermaid
 stateDiagram-v2
-    [*] --> PendingNew: Owner creates listing\n(rejectionReason = NULL)\n[Visible in feed, ranked after approved]
+    state "Pending (New - Visible)" as PendingNew
+    state "Approved (Visible, Ranked First)" as Approved
+    state "Rejected (Hidden)" as Rejected
+    state "Pending After Edit (Hidden)" as PendingAfterEdit
 
-    PendingNew --> Approved: Admin approves\n(reviewListing)\n[Visible, ranked first]
-    PendingNew --> Rejected: Admin rejects + reason\n(reviewListing)\n[Hidden from students]
+    [*] --> PendingNew: Owner creates listing
+    PendingNew --> Approved: Admin approves
+    PendingNew --> Rejected: Admin rejects with reason
 
-    Approved --> Rejected: Admin revokes + reason\n(changeListingStatus)\n[Hidden from students]
-    Rejected --> Approved: Admin restores\n(changeListingStatus, clears reason)\n[Visible, ranked first]
+    Approved --> Rejected: Admin revokes with reason
+    Rejected --> Approved: Admin restores and clears reason
 
-    Approved --> PendingNew: Owner edits content or adds photos\n(rejectionReason stays NULL)\n[Stays visible during re-review]
-    Rejected --> PendingAfterEdit: Owner edits content or adds photos\n(rejectionReason preserved)\n[Stays hidden until approved]
+    Approved --> PendingNew: Owner edits or adds photos
+    Rejected --> PendingAfterEdit: Owner edits or adds photos
 
-    PendingAfterEdit --> Approved: Admin approves\n(clears rejectionReason)
-    PendingAfterEdit --> Rejected: Admin rejects + new reason
+    PendingAfterEdit --> Approved: Admin approves and clears reason
+    PendingAfterEdit --> Rejected: Admin rejects with new reason
 
-    Approved --> [*]: Owner or Admin deletes\n(cascade DB + best-effort storage cleanup)
-    Rejected --> [*]: Owner or Admin deletes
-    PendingNew --> [*]: Owner or Admin deletes
-    PendingAfterEdit --> [*]: Owner or Admin deletes
+    Approved --> [*]: Deleted
+    Rejected --> [*]: Deleted
+    PendingNew --> [*]: Deleted
+    PendingAfterEdit --> [*]: Deleted
 ```
 
 *Note on ordering in `browseListings`:* Results are sorted with `approved` listings first (`CASE WHEN verification_status = 'approved' THEN 0 ELSE 1 END`), then newest first (`created_at DESC`).
@@ -517,18 +524,18 @@ stateDiagram-v2
 
 ```mermaid
 flowchart TD
-    UI["StudentListingsPage\n(debounced search, filters, page)"] --> Hook["useBrowseListings(filters)"]
-    Hook --> API["GET /api/listings?q&type&campus&minPrice&maxPrice&amenities&page&pageSize"]
-    API --> Filter["Build WHERE clause:\n1. visibleToStudents\n2. availability = available\n3. Escaped ILIKE across title/area/city/address/desc\n4. type / campus -> AREA_NAMES / price range\n5. arrayContains(amenities)"]
+    UI["StudentListingsPage (debounced search, filters, page)"] --> Hook["useBrowseListings(filters)"]
+    Hook --> API["GET /api/listings (q, type, campus, price, amenities, page)"]
+    API --> Filter["Apply visibleToStudents, availability, escaped ILIKE, price, amenities"]
     Filter --> Count["SELECT count(*) for pagination total"]
-    Filter --> Rows["SELECT page rows (default 12, max 24)\nORDER BY approved first, created_at DESC"]
-    Rows --> Batch["Batched enrichment queries (no N+1):\n1. Cover photos (is_primary = true)\n2. Viewer's saved_properties\n3. getRatingSummaries(ids)"]
-    Batch --> Res["Return { items, total, page, pageSize }"]
+    Filter --> Rows["SELECT page rows (default 12, max 24; approved first, newest first)"]
+    Rows --> Batch["Batched queries: cover photos, saved flags, getRatingSummaries"]
+    Batch --> Res["Return items, total, page, pageSize"]
 
     Res --> Heart["Student toggles Save heart"]
-    Heart --> Opt["useToggleSave: Optimistic cache flip\nacross browse, detail & saved queries"]
-    Opt --> SaveAPI["POST / DELETE /api/listings/:id/save\n(ON CONFLICT DO NOTHING)"]
-    SaveAPI --> Refetch["onSettled: invalidate ['listings']"]
+    Heart --> Opt["useToggleSave: optimistic flip in browse, detail, saved caches"]
+    Opt --> SaveAPI["POST or DELETE /api/listings/id/save (ON CONFLICT DO NOTHING)"]
+    SaveAPI --> Refetch["onSettled: invalidate listings cache"]
 ```
 
 ---
