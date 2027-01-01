@@ -164,7 +164,7 @@ export default function StudentListingsPage() {
 
         <div>
           {isLoading ? (
-            <LoadingPage />
+            <LoadingPage showHeader={false} />
           ) : isError ? (
             <div>
               <p className="text-ink">Could not load listings.</p>

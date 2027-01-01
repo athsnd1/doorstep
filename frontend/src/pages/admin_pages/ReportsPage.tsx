@@ -44,7 +44,7 @@ export default function ReportsPage() {
         </div>
 
         <div className="mt-6 space-y-4">
-          {isLoading && <LoadingPage />}
+          {isLoading && <LoadingPage showHeader={false} />}
           {isError && <p className="text-sm text-red">Couldn’t load tickets.</p>}
           {!isLoading && !isError && visible.length === 0 && (
             <p className="text-sm text-ink/60">No tickets here.</p>
