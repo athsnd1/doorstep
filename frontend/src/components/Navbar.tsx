@@ -3,6 +3,7 @@ import { roleLabels, type Role } from '../config/navigation';
 import { useNavigate } from 'react-router';
 import { AccountButton } from './AccountButton';
 import VerificationBadge from './verification/VerificationBadge';
+import { useOnlineStatus } from '../hooks/useOnlineStatus';
 
 interface Props {
   role: Role;
@@ -12,6 +13,8 @@ interface Props {
 export default function Navbar({ role, hasNotifications }: Props) {
   
   const navigate = useNavigate();
+  const isOnline = useOnlineStatus();
+  const statusLabel = isOnline ? 'Online' : 'Offline';
   
   return (
     <header className="sticky top-0 z-30 flex items-center justify-between bg-cream/90 px-4 py-3.5 mx-2 backdrop-blur font-grotesk border-b border-ink/15">
@@ -29,8 +32,22 @@ export default function Navbar({ role, hasNotifications }: Props) {
           <VerificationBadge role={role} />
         )}
         
+<<<<<<< Updated upstream
         <div className="flex w-fit items-center justify-center rounded-full border border-black/70 p-0.5">
           <AccountButton />
+=======
+        <div className="flex items-center gap-2">
+          <AccountButton />
+          <span
+            role="status"
+            title={statusLabel}
+            className={`h-2.5 w-2.5 shrink-0 rounded-full ${
+              isOnline ? 'bg-green-500' : 'bg-orange-500'
+            }`}
+          >
+            <span className="sr-only">{statusLabel}</span>
+          </span>
+>>>>>>> Stashed changes
         </div>
         
         <button
