@@ -3,6 +3,7 @@ import { usePendingListings } from "@/hooks/useListings";
 import ListingReviewCard from "@/components/approvals/ListingReviewCard";
 import ListingReviewDetail from "@/components/approvals/ListingReviewDetail";
 import LoadingPage from "../LoadingPage";
+import EmptyState from "@/components/EmptyState";
 
 export default function ApprovalsPage() {
   const [selectedId, setSelectedId] = useState<string | null>(null);
@@ -46,9 +47,10 @@ export default function ApprovalsPage() {
       </header>
 
       {listings.length === 0 ? (
-        <div className="rounded-2xl bg-blush p-8 text-center text-ink">
-          All caught up. New listings will show here.
-        </div>
+        <EmptyState 
+          title="All caught up"
+          description="New listings will show here"
+        />
       ) : (
         <div className="lg:grid lg:grid-cols-[380px_1fr] lg:items-start lg:gap-6">
           <div className={`space-y-3 ${selected ? "hidden lg:block" : ""}`}>

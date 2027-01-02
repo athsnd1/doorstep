@@ -4,6 +4,7 @@ import { useSupportTickets } from '@/hooks/useSupportTickets';
 import { useUpdateTicketStatus } from '@/hooks/useUpdateTicketStatus';
 import type { TicketStatus } from '@/types/support';
 import LoadingPage from '../LoadingPage';
+import EmptyState from '@/components/EmptyState';
 
 const buttonStyle =
   'inline-flex cursor-pointer items-center justify-center gap-2 rounded-xl border-2 border-ink px-4 py-2 text-sm font-bold shadow-pop transition-all hover:scale-95 hover:shadow-none disabled:cursor-not-allowed disabled:opacity-60';
@@ -44,10 +45,13 @@ export default function ReportsPage() {
         </div>
 
         <div className="mt-6 space-y-4">
-          {isLoading && <LoadingPage />}
+          {isLoading && <LoadingPage showHeader={false} />}
           {isError && <p className="text-sm text-red">Couldn’t load tickets.</p>}
           {!isLoading && !isError && visible.length === 0 && (
-            <p className="text-sm text-ink/60">No tickets here.</p>
+            <EmptyState
+              title="No tickets here"
+              description="Tickets with this status will show up here."
+            />
           )}
 
           {visible.map((ticket) => {

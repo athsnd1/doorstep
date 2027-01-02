@@ -6,6 +6,7 @@ import ListingManageCard from "../components/listings/ListingManageCard";
 import ConfirmDialog from "../components/ConfirmDialog";
 import type { MyListing } from "../types/listings";
 import LoadingPage from "./LoadingPage";
+import ErrorPage from "./ErrorPage";
 
 const primaryButton =
   "cursor-pointer rounded-xl border-2 border-ink bg-red px-4 py-2 font-medium text-white shadow-pop transition-all hover:scale-95 hover:shadow-none";
@@ -26,16 +27,11 @@ export default function MyListingsPage() {
 
   if (isError) {
     return (
-      <div className="p-6">
-        <p className="text-ink">Could not load your listings.</p>
-        <button
-          type="button"
-          onClick={() => refetch()}
-          className={`mt-3 ${primaryButton}`}
-        >
-          Try again
-        </button>
-      </div>
+      <ErrorPage 
+        title="Error loading listings"
+        message="Could not load your listings"
+        onRetry={() => refetch()}
+      />
     );
   }
 
