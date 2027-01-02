@@ -32,14 +32,12 @@ export default function Navbar({ role, hasNotifications }: Props) {
           <VerificationBadge role={role} />
         )}
         
-        <div className="flex items-center gap-2">
-          <div className="flex w-fit items-center justify-center rounded-full border border-black/70 p-0.5">
-            <AccountButton />
-          </div>
+        <div className="relative flex w-fit items-center justify-center rounded-full border border-black/70 p-0.5">
+          <AccountButton />
           <span
             role="status"
             title={statusLabel}
-            className={`h-2.5 w-2.5 shrink-0 rounded-full ${
+            className={`absolute bottom-0 right-0 h-2.5 w-2.5 rounded-full ring-2 ring-cream ${
               isOnline ? 'bg-green-500' : 'bg-orange-500'
             }`}
           >
