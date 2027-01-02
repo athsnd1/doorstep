@@ -32,12 +32,10 @@ export default function Navbar({ role, hasNotifications }: Props) {
           <VerificationBadge role={role} />
         )}
         
-<<<<<<< Updated upstream
-        <div className="flex w-fit items-center justify-center rounded-full border border-black/70 p-0.5">
-          <AccountButton />
-=======
         <div className="flex items-center gap-2">
-          <AccountButton />
+          <div className="flex w-fit items-center justify-center rounded-full border border-black/70 p-0.5">
+            <AccountButton />
+          </div>
           <span
             role="status"
             title={statusLabel}
@@ -47,7 +45,6 @@ export default function Navbar({ role, hasNotifications }: Props) {
           >
             <span className="sr-only">{statusLabel}</span>
           </span>
->>>>>>> Stashed changes
         </div>
         
         <button
