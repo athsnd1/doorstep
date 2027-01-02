@@ -9,6 +9,7 @@ import { BROWSE_PAGE_SIZE, PROPERTY_TYPE_LABELS } from "../../config/listing";
 import type { Amenity, PropertyType } from "../../types/listings";
 import type { Campus } from "../../config/areas";
 import LoadingPage from "../LoadingPage";
+import ErrorPage from "../ErrorPage";
 
 const TYPE_CHIPS: { value: PropertyType | ""; label: string }[] = [
   { value: "", label: "All" },
@@ -166,16 +167,11 @@ export default function StudentListingsPage() {
           {isLoading ? (
             <LoadingPage showHeader={false} />
           ) : isError ? (
-            <div>
-              <p className="text-ink">Could not load listings.</p>
-              <button
-                type="button"
-                onClick={() => refetch()}
-                className={`mt-3 ${primaryButton}`}
-              >
-                Try again
-              </button>
-            </div>
+            <ErrorPage
+              title="Error loading listings"
+              message="Could not load listings"
+              onRetry={() => refetch()}
+            />
           ) : items.length === 0 ? (
             <div className="rounded-2xl bg-blush p-8 text-center text-ink">
               <p>

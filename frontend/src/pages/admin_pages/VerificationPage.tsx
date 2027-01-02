@@ -3,6 +3,7 @@ import { usePendingApplications } from "@/hooks/useVerification";
 import ApplicationCard from "@/components/verification/ApplicationCard";
 import ApplicationDetail from "@/components/verification/ApplicationDetail";
 import LoadingPage from "../LoadingPage";
+import EmptyState from "@/components/EmptyState";
 
 export default function VerificationPage() {
   const [selectedId, setSelectedId] = useState<string | null>(null);
@@ -46,9 +47,10 @@ export default function VerificationPage() {
       </header>
 
       {applications.length === 0 ? (
-        <div className="rounded-2xl bg-blush p-8 text-center text-ink">
-          All caught up. New agent and landlord applications will show here.
-        </div>
+        <EmptyState 
+          title="All caught up"
+          description="New agent and landlord applications will show here"
+        />
       ) : (
         <div className="lg:grid lg:grid-cols-[380px_1fr] lg:items-start lg:gap-6">
           <div className={`space-y-3 ${selected ? "hidden lg:block" : ""}`}>

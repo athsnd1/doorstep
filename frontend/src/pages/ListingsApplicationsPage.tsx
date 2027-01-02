@@ -4,6 +4,7 @@ import { useUser } from "@clerk/react";
 import { useMyListings } from "../hooks/useListings";
 import MyListingCard from "../components/listings/MyListingCard";
 import LoadingPage from "./LoadingPage";
+import ErrorPage from "./ErrorPage";
 
 type Filter = "all" | "pending" | "approved" | "rejected";
 
@@ -31,18 +32,11 @@ export default function ListingsApplicationsPage() {
   }
 
   if (isError) {
-    return (
-      <div className="p-6">
-        <p className="text-ink">Could not load your listings.</p>
-        <button
-          type="button"
-          onClick={() => refetch()}
-          className={`mt-3 ${primaryButton}`}
-        >
-          Try again
-        </button>
-      </div>
-    );
+    <ErrorPage
+      title="Error loading listings"
+      message="Could not load your listings"
+      onRetry={() => refetch()}
+    />
   }
 
   const listings = data ?? [];
